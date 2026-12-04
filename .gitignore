@@ -1,0 +1,12 @@
+
+/templates
+/evals
+# build / tooling
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# never commit env files (RULES G5)
+.env*

@@ -1,0 +1,56 @@
+# Phase 1: Testing
+
+## Strategy
+
+- **Unit tests** (vitest) for every module. Pure functions get table-driven tests.
+- **Temp git repos** created inside tests for diff parsing and base-ref reads (T2).
+- **Fake provider** returning fixture JSON for everything after the model call (T3). The real Gemini API is only used in manual runs.
+- **Manual runs** of the CLI on real diffs at the end of the phase.
+
+## Test plan
+
+| Area | Cases |
+|---|---|
+| Logging (1.2) | Allowed fields log; a code string is rejected; error objects are reduced to code/status |
+| Config (1.3) | No file = defaults; partial file merges; bad type = clear error; read from base ref, not head |
+| Hunk parser (1.4) | Single hunk; multiple hunks; added file; deleted file (no `+` lines); rename; binary skipped; `-U0` line numbers correct |
+| Skip list (1.5) | Each default glob; config `ignore`; `linguist-generated`; manifest/plist kept |
+| `.env` (1.6) | `.env`, `.env.local`, `config/.env.prod` flagged; file contents never read (spy on fs) |
+| Rules (1.7) | Valid file; duplicate ID; unknown layer; prefix/layer mismatch; retired rule ignored but ID reserved; read from base |
+| Layers (1.8) | Logout example → SECURITY + NAVIGATION, not UI; rule `detect` turns a layer on; override adds triggers; < 25 rules = all sent |
+| ts-morph loader (1.9) | Repo with tsconfig; repo without (default allowJs); no install attempted |
+| Context (1.10) | Change in small function = whole function; change in 900-line component = ±30; imports included; small file = full file |
+| Signatures (1.11) | Prototype cases: unchanged callee → signature; changed callee → nothing; arrow function; barrel `index.ts`; node_modules skipped |
+| Diagnostics (1.12) | Real type error reported; "Cannot find module" filtered; unchanged files ignored |
+| Batching (1.13) | 44k example → 2 batches; linked files kept together; oversized file split by hunk; > 5 batches = summary-only |
+| Prompt (1.14) | Snapshot with fixed test nonce; nonce collision regenerates; rules and diagnostics present |
+| Provider (1.15) | Missing key → skip; 429 → retry then skip; timeout → skip; key never in URL or logs |
+| Schema (1.16) | COMMIT without fixCode dropped; GUIDE without steps dropped; unknown enum dropped |
+| Line mapping (1.17) | Exact match; shifted line fixed by quote; quote not found → summary; multi-line across hunks → GUIDE |
+| CLI (1.18) | `--json` output parses; exit 0 on AI failure |
+
+## Security rule coverage (T5)
+
+| Rule | Test file | Status |
+|---|---|---|
+| S1 no content in logs | | ⏳ |
+| S2 no execution | | ⏳ |
+| S3 rules/config from base | | ⏳ |
+| S4 nonce boundaries | | ⏳ |
+| S5 no `.env` reads | | ⏳ |
+| S6 key in header | | ⏳ |
+| S9 debug only internal | | ⏳ |
+
+## Results
+
+Add a row per task as tests are written.
+
+| Date | Task | Tests added | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-04 | 1.1 | tests/cli/index.test.ts (placeholder CLI exits 0) | ✅ 1/1 pass; lint, typecheck, build pass | Also verified lint fails on a floating promise and a default export |
+
+## Manual runs (task 1.19)
+
+| Date | Repo / branch | Files | Batches | Comments | All on + lines? | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |

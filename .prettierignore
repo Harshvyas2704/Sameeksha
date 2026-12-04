@@ -1,0 +1,10 @@
+dist/
+coverage/
+node_modules/
+package-lock.json
+# Hand-written project docs: not reformatted by tooling.
+docs/
+evals/
+templates/
+CLAUDE.md
+readme.md
