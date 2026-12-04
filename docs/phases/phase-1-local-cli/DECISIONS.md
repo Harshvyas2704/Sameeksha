@@ -20,6 +20,41 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-7 · `yaml` package for parsing the config
+- **Date:** 2026-12-04
+- **Task:** 1.3
+- **Decision:** Add `yaml@^2` (approved by Harsh) and `zod@^4` (already in the stack).
+- **Reason:** `.github/sameeksha.yml` is YAML (SPEC §9). `yaml` has no dependencies and no install scripts, ships its own types, rejects duplicate keys and caps alias expansion by default, and reports line numbers for errors.
+- **Alternatives considered:** js-yaml (one extra dependency); switching the config to JSON (would change SPEC §9).
+
+### P1-8 · Default `dataPolicy` is `client`
+- **Date:** 2026-12-04
+- **Task:** 1.3
+- **Decision:** When a repo sets no `dataPolicy`, it is treated as `client`.
+- **Reason:** It is the safe default. `debugPrompts` then stays off (S9) and the paid-key reminder is shown, unless a repo explicitly opts in with `internal`. SPEC §9 shows `internal` only as an example value.
+- **Alternatives considered:** `internal` (a client repo that forgets the field would silently get the looser policy).
+
+### P1-9 · Default model alias lives in `defaults.ts`
+- **Date:** 2026-12-04
+- **Task:** 1.3
+- **Decision:** `DEFAULT_CONFIG.model = "gemini-flash-latest"`, overridable by `model:` in the config. The provider code never names a model.
+- **Reason:** D1 says the model ID is configuration, not code. Config defaults are the single place for fallbacks (R6), so the provider just reads `config.model`.
+- **Alternatives considered:** Making `model` required (breaks "every field is optional", SPEC §9).
+
+### P1-10 · Strict config validation
+- **Date:** 2026-12-04
+- **Task:** 1.3
+- **Decision:** Unknown keys are errors (zod `strictObject`). Limits must be positive integers (`maxWarningsInline` may be 0). The `model` ID may contain only `[A-Za-z0-9._-]`. `rulesFile` must be a repo-relative path with no `..`. Lists replace the defaults; `limits` and `layers` merge per key.
+- **Reason:** A typo like `tokenbudget` would otherwise be silently ignored. The model ID goes into the Gemini request path, and `rulesFile` goes into `git cat-file <ref>:<path>`, so both are restricted.
+- **Alternatives considered:** Lenient parsing with warnings (typos go unnoticed).
+
+### P1-11 · Reading files at a ref: `rev-parse` + `cat-file`, refs validated first
+- **Date:** 2026-12-04
+- **Task:** 1.3
+- **Decision:** `readFileAtRef` resolves the ref with `git rev-parse --verify <ref>^{commit}`, checks existence with `cat-file -e`, then reads with `cat-file blob`. It runs through `execFile` (no shell), with a timeout and no pager or prompt. Refs must match a safe pattern: no leading `-`, no spaces, no `:`.
+- **Reason:** Same result as `git show <base>:<path>` (S3), but it tells "file missing" (use defaults) apart from "bad ref" (error). Validating the ref blocks option injection such as `--output=...`.
+- **Alternatives considered:** `git show` and parsing its stderr (fragile).
+
 ### P1-5 · Logger shape: literal events, numeric fields, literal codes
 - **Date:** 2026-12-04
 - **Task:** 1.2

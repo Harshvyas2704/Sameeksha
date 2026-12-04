@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-04 · Task 1.3: Config loader
+- **PR:** (branch `feature/config-loader`)
+- **Added:** src/types.ts (`LAYERS`, `DATA_POLICIES`), src/config/{defaults,schema,load,index}.ts, src/git/show.ts (`resolveCommit`, `readFileAtRef`), tests/config/load.test.ts, tests/git/show.test.ts, tests/helpers/tempRepo.ts
+- **Changed:** package.json (dependencies: zod ^4.6.7, yaml ^2.9.1)
+- **Removed:** src/config/.gitkeep, src/git/.gitkeep
+- **Notes:** `loadConfig({ repoDir, baseRef })` reads `.github/sameeksha.yml` from the base ref only; missing file = `DEFAULT_CONFIG`. `parseConfig(text)` is the pure part. All limits live in `src/config/defaults.ts`; later tasks add their limits there. `readFileAtRef` is reused by task 1.7 to read `ai-rules.md` from base. `tests/helpers/tempRepo.ts` creates throwaway repos for any git test.
+
 ### 2026-12-04 · Task 1.2: Logging wrapper
 - **PR:** (branch `feature/log-wrapper`)
 - **Added:** src/log/index.ts, tests/log/index.test.ts
