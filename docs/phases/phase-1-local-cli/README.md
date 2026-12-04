@@ -28,7 +28,7 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 
 ### Foundation
 - [x] **1.1 Scaffold.** `package.json`, `tsconfig.json` (strict), vitest, ESLint + Prettier, folder layout from `CLAUDE.md` §7, `npm test` / `lint` / `build` scripts. A trivial passing test.
-- [ ] **1.2 Logging wrapper** (`src/log`). Accepts only an allow-listed shape (counts, durations, error codes). Test: passing a string of code is a type error or throws (S1).
+- [x] **1.2 Logging wrapper** (`src/log`). Accepts only an allow-listed shape (counts, durations, error codes). Test: passing a string of code is a type error or throws (S1).
 - [ ] **1.3 Config loader** (`src/config`). zod schema for `.github/sameeksha.yml`, defaults in `defaults.ts`, merge user values. Read from a given git ref (S3). Test: missing file = defaults; invalid value = clear error.
 
 ### Git and filtering

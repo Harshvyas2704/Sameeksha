@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-04 · Task 1.2: Logging wrapper
+- **PR:** (branch `feature/log-wrapper`)
+- **Added:** src/log/index.ts, tests/log/index.test.ts
+- **Removed:** src/log/.gitkeep
+- **Notes:** Use `log.info(event, fields)`, `log.warn(event, fields, "CODE")`, `log.error(event, caughtError, fields)`. Event = literal `dotted.name`, fields = numbers only, code = literal `UPPER_SNAKE`. Errors are reduced to `{ code, status }` via `reduceError`. Output goes to stderr as `[sameeksha] WARN ai.request code=AI_TIMEOUT attempt=2 ms=3000`. Tests inject a sink with `createLogger(sink)`. Phase 3 can pass a sink that calls `@actions/core`.
+
 ### 2026-12-04 · Task 1.1: Scaffold
 - **PR:** (see branch `chore/scaffold`)
 - **Added:** package.json, package-lock.json, tsconfig.json, vitest.config.ts, eslint.config.js, .prettierrc.json, .prettierignore, src/cli/index.ts, src/cli/main.ts, tests/cli/index.test.ts, src/<module>/.gitkeep for every folder in CLAUDE.md §7
