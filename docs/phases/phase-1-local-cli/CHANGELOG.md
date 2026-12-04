@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-04 · Task 1.4: Diff runner + hunk parser
+- **PR:** (branch `feature/diff-parser`)
+- **Added:** src/git/run.ts (`runGit`, `GitError`), src/git/parse.ts (pure: `parseNameStatus`, `splitPatchByFile`, `parseFileBlock`, `buildChangedFiles`), src/git/diff.ts (`getChangedFiles(repoDir, base, head)`), tests/git/parse.test.ts, tests/git/diff.test.ts
+- **Changed:** src/types.ts (`FileStatus`, `DiffLine`, `Hunk`, `ChangedFile`), src/git/show.ts (uses shared `runGit`), tests/helpers/tempRepo.ts (`write` accepts binary)
+- **Removed:** src/git/.gitkeep
+- **Notes:** `ChangedFile` has `path`, `oldPath?` (renames), `status`, `binary`, `hunks[]` (each with `added`/`removed` `{line, text}`), and `addedLines: Set<number>`. Binary, mode-only and empty files have no hunks, and the skip list (1.5) decides what to do with them. Deleted files are listed with no `+` lines. Submodules are ignored.
+
 ### 2026-12-04 · Task 1.3: Config loader
 - **PR:** (branch `feature/config-loader`)
 - **Added:** src/types.ts (`LAYERS`, `DATA_POLICIES`), src/config/{defaults,schema,load,index}.ts, src/git/show.ts (`resolveCommit`, `readFileAtRef`), tests/config/load.test.ts, tests/git/show.test.ts, tests/helpers/tempRepo.ts
