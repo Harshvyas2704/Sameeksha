@@ -35,11 +35,11 @@
 |---|---|---|
 | S1 no content in logs | tests/log/index.test.ts | ✅ |
 | S2 no execution | | ⏳ |
-| S3 rules/config from base | | ⏳ |
+| S3 rules/config from base | tests/config/load.test.ts (config; rules in 1.7) | 🚧 |
 | S4 nonce boundaries | | ⏳ |
 | S5 no `.env` reads | | ⏳ |
 | S6 key in header | | ⏳ |
-| S9 debug only internal | | ⏳ |
+| S9 debug only internal | tests/config/load.test.ts | ✅ |
 
 ## Results
 
@@ -49,6 +49,7 @@ Add a row per task as tests are written.
 |---|---|---|---|---|
 | 2026-12-04 | 1.1 | tests/cli/index.test.ts (placeholder CLI exits 0) | ✅ 1/1 pass; lint, typecheck, build pass | Also verified lint fails on a floating promise and a default export |
 | 2026-12-04 | 1.2 | tests/log/index.test.ts (15 tests): allowed shapes, code string / non-literal event / non-literal code rejected at compile time (`@ts-expect-error`, enforced by tsc in lint) and at runtime, malformed literals rejected, thrown error never echoes the value, error objects reduced to code+status, reduceError edge cases, stderr not stdout | ✅ 16/16 pass, lint passes | Covers S1 |
+| 2026-12-04 | 1.3 | tests/config/load.test.ts (20): defaults, merge, no mutation, clear errors (wrong type, typo key, unknown layer, bad enum, zero limit, bad model ID, rulesFile outside repo, YAML line number, duplicate key), S9 debugPrompts ×3, loadConfig reads base not head or working tree (S3), bad ref, bad path. tests/git/show.test.ts (10): read at ref, missing = null, ignores working tree, resolve SHA, bad ref, option-like refs rejected | ✅ 46/46 pass, lint passes | Covers S3, S9 |
 
 ## Manual runs (task 1.19)
 
