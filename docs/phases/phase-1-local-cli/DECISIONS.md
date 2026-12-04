@@ -20,6 +20,20 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-5 · Logger shape: literal events, numeric fields, literal codes
+- **Date:** 2026-12-04
+- **Task:** 1.2
+- **Decision:** The logger API takes an event name and an error code that must be string literals (enforced by a `string extends T ? never : T` type), plus fields that are numbers only. Runtime checks with strict patterns back this up: a bad value throws `LogShapeError`, whose message never contains the value. Caught errors go through `reduceError`, which keeps only an UPPER_SNAKE `code` and an HTTP `status`.
+- **Reason:** S1 must hold even when someone passes a variable by mistake. The literal-only types catch that at compile time, and the runtime check catches `as` casts. Throwing is correct because a bad log call is a bug in Sameeksha (R2).
+- **Alternatives considered:** A fixed enum of all events and codes (heavy upkeep while modules are still being written); sanitizing or truncating strings (still leaks fragments of code).
+
+### P1-6 · Logs go to stderr through an injectable sink
+- **Date:** 2026-12-04
+- **Task:** 1.2
+- **Decision:** The default sink writes one line per event to stderr, with keys sorted. `createLogger(sink)` lets tests and the Phase 3 Action supply their own sink.
+- **Reason:** Keeps stdout clean for `--json` output, and gives deterministic lines (R5). The core stays independent of `@actions/core`.
+- **Alternatives considered:** console.log (pollutes stdout); JSON log lines (harder to read in Actions logs, no benefit yet).
+
 ### P1-1 · TypeScript 6.0, not 7
 - **Date:** 2026-12-04
 - **Task:** 1.1

@@ -33,7 +33,7 @@
 
 | Rule | Test file | Status |
 |---|---|---|
-| S1 no content in logs | | ⏳ |
+| S1 no content in logs | tests/log/index.test.ts | ✅ |
 | S2 no execution | | ⏳ |
 | S3 rules/config from base | | ⏳ |
 | S4 nonce boundaries | | ⏳ |
@@ -48,6 +48,7 @@ Add a row per task as tests are written.
 | Date | Task | Tests added | Result | Notes |
 |---|---|---|---|---|
 | 2026-12-04 | 1.1 | tests/cli/index.test.ts (placeholder CLI exits 0) | ✅ 1/1 pass; lint, typecheck, build pass | Also verified lint fails on a floating promise and a default export |
+| 2026-12-04 | 1.2 | tests/log/index.test.ts (15 tests): allowed shapes, code string / non-literal event / non-literal code rejected at compile time (`@ts-expect-error`, enforced by tsc in lint) and at runtime, malformed literals rejected, thrown error never echoes the value, error objects reduced to code+status, reduceError edge cases, stderr not stdout | ✅ 16/16 pass, lint passes | Covers S1 |
 
 ## Manual runs (task 1.19)
 
