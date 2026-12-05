@@ -80,3 +80,35 @@ export interface FileFinding {
   fixType: "GUIDE";
   fixSteps: string[];
 }
+
+// --- Rules (src/rules) ---
+
+export const RULE_STATUSES = ["active", "retired"] as const;
+export type RuleStatus = (typeof RULE_STATUSES)[number];
+
+/** D6: each layer's rule IDs start with this prefix (SEC-01, NAV-02). */
+export const LAYER_PREFIX: Readonly<Record<Layer, string>> = {
+  SECURITY: "SEC",
+  API: "API",
+  UI: "UI",
+  NAVIGATION: "NAV",
+  GENERAL: "GEN",
+};
+
+/** One rule from the repo's `ai-rules.md` (D6). */
+export interface Rule {
+  /** "SEC-02". Never reused, even after the rule is retired. */
+  id: string;
+  title: string;
+  layer: Layer;
+  /** The default: the model may lower it, never raise it. */
+  severity: Severity;
+  /** Extra keywords that turn this rule's layer on (task 1.8). */
+  detect: string[];
+  /** Retired rules are never sent to the model, but their ID stays reserved. */
+  status: RuleStatus;
+  /** The explanation and any Bad / Good examples, as written. */
+  body: string;
+  /** 1-based line of the rule's `##` heading, for error messages. */
+  line: number;
+}

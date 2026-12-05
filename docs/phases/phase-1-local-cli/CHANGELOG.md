@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-05 · Task 1.7: Rules parser + validator
+- **PR:** (branch `feature/rules-parser`)
+- **Added:** src/rules/parse.ts (pure `parseRules`, `activeRules`, `RulesError`), src/rules/load.ts (`loadRules({ repoDir, baseRef, path })`), src/rules/index.ts, tests/rules/parse.test.ts, tests/rules/load.test.ts
+- **Changed:** src/types.ts (`Rule`, `RuleStatus`, `RULE_STATUSES`, `LAYER_PREFIX`)
+- **Removed:** src/rules/.gitkeep
+- **Notes:** `loadRules` returns all rules including retired ones; use `activeRules()` before selection (1.8) and the prompt (1.14). `Rule.detect` is the keyword list for layer detection. `Rule.body` is the explanation and examples, with HTML comments removed. Pass `config.rulesFile` as `path`.
+
 ### 2026-12-05 · Task 1.6: `.env` detector
 - **PR:** (branch `feature/env-detector`)
 - **Added:** src/filter/env.ts (pure `isEnvFile`, `isEnvTemplate`, `detectEnvFiles`), tests/filter/env.test.ts, tests/filter/envNoRead.test.ts (S5), tests/git/envFiles.test.ts

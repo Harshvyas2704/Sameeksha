@@ -20,6 +20,27 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-23 · Strict rules-file parsing, all problems reported at once
+- **Date:** 2026-12-05
+- **Task:** 1.7
+- **Decision:** Every `##` heading must be a rule (`## SEC-01: Title`). The fields are the `- key: value` lines right after the heading. Unknown or repeated fields are errors, and values are case-sensitive (`SECURITY`, `BLOCKER`, `active`). A description is required. The first non-field line starts the body, so later bullets stay in the body. HTML comments are removed outside code fences, and `##` lines inside fences are not headings. All problems are collected and thrown together in one `RulesError` (`RULES_INVALID`), sorted by line.
+- **Reason:** D6 says an invalid file fails with a clear message. One list with line numbers lets the tech lead fix everything in one edit. Strict fields catch typos like `detects:` that would otherwise be ignored silently. The template keeps its format help in a comment, which must not be parsed.
+- **Alternatives considered:** A markdown parser library (new dependency for a small line format); stopping at the first error (slow fix loop); case-insensitive values (two spellings of the same thing).
+
+### P1-24 · ID uniqueness by prefix + number
+- **Date:** 2026-12-05
+- **Task:** 1.7
+- **Decision:** IDs match `PREFIX-<digits>`. `SEC-1` and `SEC-01` count as the same ID. Retired rules are parsed and validated like active ones, so their IDs stay reserved, and `activeRules()` leaves them out.
+- **Reason:** D6 says IDs are never reused. Treating different zero padding as different IDs would allow a reuse that looks like a new rule.
+- **Alternatives considered:** Exact string comparison (allows `SEC-1` next to `SEC-01`).
+
+### P1-25 · Missing rules file = no repo rules
+- **Date:** 2026-12-05
+- **Task:** 1.7
+- **Decision:** If `config.rulesFile` does not exist at the base ref, `loadRules` returns `[]` and logs `rules.missing`. The review still runs with the general instructions.
+- **Reason:** Matches the config loader (missing file = defaults). A repo can try Sameeksha before writing rules.
+- **Alternatives considered:** Failing the run (blocks first use for no safety gain).
+
 ### P1-20 · `.env*` files are kept out of the diff by git itself
 - **Date:** 2026-12-05
 - **Task:** 1.6
