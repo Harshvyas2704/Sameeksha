@@ -20,6 +20,27 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-37 · Call sites are found in core, resolved through `SymbolResolver.resolve(file, line, column)`
+- **Date:** 2026-12-06
+- **Task:** 1.11
+- **Decision:** The interface is exactly SPEC §6: `resolve(file, line, column) → Signature | null` (1-based). Core code (`attachSignatures`) finds call sites with a regex on each `+` line (`name(`, `obj.name(`, `name<T>(`, keywords skipped) and asks the resolver about each name. `TsMorphResolver` maps the position to an identifier, follows aliases (imports, re-exports, barrels) and returns the declaration's signature.
+- **Reason:** Keeps RULES A2 (no ts-morph in core) and the SPEC interface, and the same core code will work with an LSP resolver later (D3 v2), which also answers "definition at position". The prototype walked the AST for calls, which ties call finding to ts-morph. Only the line where a call starts counts, as in the prototype.
+- **Alternatives considered:** Adding a `findCalls` method to the interface (changes SPEC §6); porting the prototype's AST walk into core (breaks A2).
+
+### P1-38 · What is skipped, and limits
+- **Date:** 2026-12-06
+- **Task:** 1.11
+- **Decision:** No signature for: `node_modules` and `.d.ts` declarations; declarations whose real path is outside the repo or in `.git/` (P1-32, e.g. through tsconfig `paths`); functions with a `+` line anywhere in their declaration in any changed file (skipped files too); declarations already fully inside the same file's snippets; repeats. At most `CONTEXT_LIMITS.maxSignaturesPerFile` (20) per file, in text order. Files whose ts-morph text does not match head (`astMatchesHead: false`) get none.
+- **Reason:** D3 skip list, plus not sending what the prompt already shows. The outside-repo check stops a PR from pulling runner files into the prompt through `paths`.
+- **Alternatives considered:** No cap (a generated-looking file with hundreds of calls could flood the batch).
+
+### P1-39 · Which declarations get a signature
+- **Date:** 2026-12-06
+- **Task:** 1.11
+- **Decision:** Function declarations, class methods, `const x = (...) => ...` / function expressions (from `const` to `=>`), and interface method signatures. Not classes, constructors (`new X()`), variables or types. JSDoc is not included, as in the prototype.
+- **Reason:** These are the shapes the prototype handled, plus interface methods, which are common for typed API clients and cost nothing (already a signature).
+- **Alternatives considered:** Including JSDoc (useful but can be long; revisit after evals in Phase 2).
+
 ### P1-33 · Enclosing block = outermost function/class that fits in 150 lines
 - **Date:** 2026-12-06
 - **Task:** 1.10

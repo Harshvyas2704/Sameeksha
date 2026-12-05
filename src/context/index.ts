@@ -8,10 +8,18 @@ export {
 export { labelHunk, labelLine } from "./format.js";
 export { buildContexts, type BuildContextsOptions } from "./load.js";
 export {
+  attachSignatures,
+  findCallSites,
+  type AttachSignaturesOptions,
+  type CallSite,
+} from "./signatures.js";
+export { TsMorphResolver } from "./tsMorphResolver.js";
+export {
   addChangedFile,
   addChangedFiles,
   DEFAULT_COMPILER_OPTIONS,
   isCodeFile,
   loadProject,
+  realPathInsideRepo,
   type ReviewProject,
 } from "./project.js";

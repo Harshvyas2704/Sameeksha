@@ -102,8 +102,11 @@ export function isCodeFile(path: string): boolean {
   return CODE_EXTENSIONS.some((extension) => lower.endsWith(extension));
 }
 
-/** The file's real absolute path, or null if it is missing, outside the repo, or in .git/. */
-function realPathInsideRepo(root: string, path: string): string | null {
+/**
+ * The file's real absolute path, or null if it is missing, outside the repo, or in .git/.
+ * `path` may be repo-relative or absolute.
+ */
+export function realPathInsideRepo(root: string, path: string): string | null {
   let real: string;
   try {
     real = realpathSync(resolve(root, path));
