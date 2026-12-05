@@ -38,3 +38,24 @@ export interface ChangedFile {
   /** New-file line numbers of every `+` line: the only lines a comment may target (D3). */
   addedLines: Set<number>;
 }
+
+// --- Skip list (src/filter) ---
+
+/** Why a changed file is not sent for review (D3). */
+export type SkipReason =
+  | "built-in" // matches a built-in skip glob (lockfiles, build output, assets, ...)
+  | "config-ignore" // matches a glob in the repo's `ignore` config
+  | "linguist-generated" // marked `linguist-generated` in the base ref's .gitattributes
+  | "binary" // git could not diff it as text
+  | "no-added-lines"; // deleted, mode-only or empty: no `+` line a comment could target
+
+export interface SkippedFile {
+  path: string;
+  reason: SkipReason;
+}
+
+export interface FilterResult {
+  /** Files that go on to context building, in diff order. */
+  reviewable: ChangedFile[];
+  skipped: SkippedFile[];
+}

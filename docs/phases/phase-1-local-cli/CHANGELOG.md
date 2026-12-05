@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-05 · Task 1.5: Skip list
+- **PR:** (branch `feature/skip-list`)
+- **Added:** src/filter/skipList.ts (pure `applySkipList`), src/filter/index.ts (`filterChangedFiles({ repoDir, baseRef, files, config })`), src/git/attributes.ts (`getGeneratedPaths`, `parseCheckAttr`), tests/filter/skipList.test.ts, tests/filter/index.test.ts, tests/git/attributes.test.ts
+- **Changed:** src/types.ts (`SkipReason`, `SkippedFile`, `FilterResult`), src/config/defaults.ts (`BUILT_IN_SKIP_GLOBS`, `ALWAYS_REVIEW_GLOBS`), src/git/run.ts (`runGitWithInput` for `--stdin`; `runGit` uses it), package.json (picomatch ^4, @types/picomatch ^4)
+- **Removed:** src/filter/.gitkeep
+- **Notes:** `FilterResult` = `{ reviewable: ChangedFile[], skipped: { path, reason }[] }`, in diff order. Every file in `reviewable` has at least one `+` line and is not binary. The `.env` detector (1.6) should run on the full `ChangedFile[]` list, not on `reviewable`, and `.env*` files must also be kept out of `reviewable`.
+
 ### 2026-12-04 · Task 1.4: Diff runner + hunk parser
 - **PR:** (branch `feature/diff-parser`)
 - **Added:** src/git/run.ts (`runGit`, `GitError`), src/git/parse.ts (pure: `parseNameStatus`, `splitPatchByFile`, `parseFileBlock`, `buildChangedFiles`), src/git/diff.ts (`getChangedFiles(repoDir, base, head)`), tests/git/parse.test.ts, tests/git/diff.test.ts

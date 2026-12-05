@@ -30,6 +30,45 @@ export const DEFAULT_CONFIG: Config = {
   debugPrompts: false,
 };
 
+/**
+ * D3: files never sent for review. A repo's `ignore` globs are added to these, never replace them.
+ * Matched case-insensitively (logo.PNG, Build/), with dotfiles included (.next/).
+ */
+export const BUILT_IN_SKIP_GLOBS: readonly string[] = [
+  // Lockfiles
+  "**/*.lock", // yarn.lock, Podfile.lock, Gemfile.lock, Cargo.lock, composer.lock, poetry.lock
+  "**/package-lock.json",
+  "**/npm-shrinkwrap.json",
+  "**/pnpm-lock.yaml",
+  "**/bun.lockb",
+  "**/go.sum",
+  // Build output and vendored native code
+  "**/build/**",
+  "**/dist/**",
+  "**/out/**",
+  "**/coverage/**",
+  "**/.next/**",
+  "**/Pods/**",
+  "**/*.pbxproj",
+  // Minified files, source maps, snapshots
+  "**/*.min.*",
+  "**/*.map",
+  "**/__snapshots__/**",
+  "**/*.snap",
+  // Images, fonts, video
+  "**/*.{png,jpg,jpeg,gif,webp,bmp,ico,svg,heic,avif,tif,tiff,psd}",
+  "**/*.{ttf,otf,woff,woff2,eot}",
+  "**/*.{mp4,mov,avi,mkv,webm,m4v}",
+  // Generated code
+  "**/*.generated.*",
+];
+
+/**
+ * D3: security-relevant files that are always reviewed. Nothing skips them: not the built-in
+ * list, not `ignore`, not `linguist-generated`. Matched case-sensitively, as the platforms do.
+ */
+export const ALWAYS_REVIEW_GLOBS: readonly string[] = ["**/AndroidManifest.xml", "**/Info.plist"];
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;
