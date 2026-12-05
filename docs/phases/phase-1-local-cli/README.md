@@ -42,7 +42,7 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 
 ### Context
 - [x] **1.9 ts-morph project loader** (`src/context`). Load the repo's `tsconfig.json`, or an in-memory default with `allowJs`. Never install dependencies (S2).
-- [ ] **1.10 Context builder.** Per hunk: labeled diff lines (`L41 + ...`), enclosing block (cap 150, else ±30), imports, full file if < 300 lines. Output `FileContext`.
+- [x] **1.10 Context builder.** Per hunk: labeled diff lines (`L41 + ...`), enclosing block (cap 150, else ±30), imports, full file if < 300 lines. Output `FileContext`.
 - [ ] **1.11 Signatures via `SymbolResolver`.** `TsMorphResolver` implementing the interface. Port the logic of the design prototype `docs/reference/findCalledSignatures.prototype.ts` (calls on changed lines, alias resolution, skip node_modules/.d.ts/changed-in-PR, cut signature before body).
 - [ ] **1.12 Diagnostics.** `getPreEmitDiagnostics` for changed files only, filter "Cannot find module", format as short messages (`file:line message`).
 

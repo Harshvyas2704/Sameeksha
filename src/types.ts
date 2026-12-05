@@ -112,3 +112,45 @@ export interface Rule {
   /** 1-based line of the rule's `##` heading, for error messages. */
   line: number;
 }
+
+// --- Context (src/context) ---
+
+/** One line of the file at head, with its new-file line number. */
+export interface ContextLine {
+  line: number;
+  text: string;
+  /** A `+` line of this PR: the only kind a comment may target. */
+  added: boolean;
+}
+
+/** What surrounds one hunk (D3): its enclosing function/class, or a window of lines. */
+export interface HunkContext {
+  hunk: Hunk;
+  kind: "block" | "window";
+  /** Name of the enclosing function/class/component, when it has one. */
+  blockName: string | null;
+  startLine: number;
+  endLine: number;
+}
+
+/** A contiguous run of lines sent to the model. */
+export interface Snippet {
+  startLine: number;
+  endLine: number;
+  lines: ContextLine[];
+}
+
+/** Everything the prompt gets for one changed file (D3). */
+export interface FileContext {
+  path: string;
+  status: FileStatus;
+  /** Lines in the file at head. */
+  lineCount: number;
+  /** True when the file is small enough to be sent whole (`snippets` = the whole file). */
+  fullFile: boolean;
+  hunks: HunkContext[];
+  /** The import section. Empty when `fullFile` is true (already included) or there is none. */
+  imports: ContextLine[];
+  /** The hunk contexts merged, sorted, without overlaps. */
+  snippets: Snippet[];
+}
