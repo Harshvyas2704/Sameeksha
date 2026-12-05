@@ -20,6 +20,27 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-12 · Diff = name-status (-z) + -U0 patch, paired by order
+- **Date:** 2026-12-04
+- **Task:** 1.4
+- **Decision:** Run `git diff --name-status -z base...head` for exact paths and statuses, and `git diff -U0 base...head` for hunks, with identical pinned options. Pair them by position, and throw if the counts differ.
+- **Reason:** NUL-separated output gives exact paths (spaces, quotes, non-ASCII) and reliable statuses for deleted, renamed and binary files. The prototype's `parseAddedLines` read paths from `+++` lines, which misses binary files and mode-only changes and needs C-quote unescaping. Git emits files in the same order for the same options.
+- **Alternatives considered:** Parsing paths from `diff --git a/X b/Y` headers (ambiguous with spaces); one `--raw -p -z` run (mixed format, harder to parse safely).
+
+### P1-13 · Hunk boundaries come from header counts
+- **Date:** 2026-12-04
+- **Task:** 1.4
+- **Decision:** After each `@@ -a,b +c,d @@` header, exactly `b` removed and `d` added lines are read. A mismatch throws. `\ No newline at end of file` is skipped.
+- **Reason:** Content such as an added line `++ x` (shown as `+++ x`) or `diff --git` inside a file can never be taken for a header. Line numbers stay exact.
+- **Alternatives considered:** The prototype's prefix-based loop (works for most input, but misreads header-like content).
+
+### P1-14 · Pinned git diff options
+- **Date:** 2026-12-04
+- **Task:** 1.4
+- **Decision:** Always pass `--no-color --no-ext-diff --no-textconv --no-relative --find-renames --ignore-submodules -O/dev/null --src-prefix=a/ --dst-prefix=b/` and `-c core.quotePath=false`. Raw git errors are replaced by `GIT_FAILED`.
+- **Reason:** Local or global git config (external diff tools, textconv commands, noprefix, orderFile) must not change the output or run programs (S2). Raw stderr can quote repo content.
+- **Alternatives considered:** Relying on default config (output varies per machine).
+
 ### P1-7 · `yaml` package for parsing the config
 - **Date:** 2026-12-04
 - **Task:** 1.3

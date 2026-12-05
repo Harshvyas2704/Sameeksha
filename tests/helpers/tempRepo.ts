@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 export interface TempRepo {
   dir: string;
   git(...args: string[]): string;
-  write(path: string, content: string): void;
+  write(path: string, content: string | Uint8Array): void;
   commit(message: string): void;
   cleanup(): void;
 }

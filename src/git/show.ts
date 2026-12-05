@@ -1,33 +1,10 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { GIT_MAX_OUTPUT_BYTES, GIT_TIMEOUT_MS } from "../config/defaults.js";
+import { GitError, runGit } from "./run.js";
 
-const execFileAsync = promisify(execFile);
-
-export class GitError extends Error {
-  readonly code: "GIT_BAD_REF" | "GIT_FAILED";
-  constructor(code: GitError["code"], message: string) {
-    super(message);
-    this.name = "GitError";
-    this.code = code;
-  }
-}
+export { GitError } from "./run.js";
 
 // Branch names, tags, SHAs, HEAD~1, origin/main. Rejects leading "-" (option injection),
 // whitespace and ":" (which would change the meaning of "<ref>:<path>").
 const REF_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_./~^@{}-]*$/;
-
-function runGit(repoDir: string, args: string[]): Promise<{ stdout: string }> {
-  // execFile, not a shell: arguments are passed as-is and never interpreted (S2).
-  return execFileAsync("git", args, {
-    cwd: repoDir,
-    encoding: "utf8",
-    timeout: GIT_TIMEOUT_MS,
-    maxBuffer: GIT_MAX_OUTPUT_BYTES,
-    // Never pop up a pager or credential prompt.
-    env: { ...process.env, GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0" },
-  });
-}
 
 /** Resolves a ref to a commit SHA, or throws GIT_BAD_REF. */
 export async function resolveCommit(repoDir: string, ref: string): Promise<string> {
@@ -35,12 +12,7 @@ export async function resolveCommit(repoDir: string, ref: string): Promise<strin
     throw new GitError("GIT_BAD_REF", "Invalid git ref");
   }
   try {
-    const { stdout } = await runGit(repoDir, [
-      "rev-parse",
-      "--verify",
-      "--quiet",
-      `${ref}^{commit}`,
-    ]);
+    const stdout = await runGit(repoDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
     return stdout.trim();
   } catch {
     throw new GitError("GIT_BAD_REF", `Git ref not found: ${ref}`);
@@ -65,7 +37,7 @@ export async function readFileAtRef(
     return null;
   }
   try {
-    const { stdout } = await runGit(repoDir, ["cat-file", "blob", object]);
+    const stdout = await runGit(repoDir, ["cat-file", "blob", object]);
     return stdout;
   } catch {
     throw new GitError("GIT_FAILED", `Could not read ${path} at ${ref}`);
