@@ -1,6 +1,7 @@
 import picomatch from "picomatch";
 import { ALWAYS_REVIEW_GLOBS, BUILT_IN_SKIP_GLOBS } from "../config/defaults.js";
 import type { ChangedFile, FilterResult, SkipReason } from "../types.js";
+import { isEnvFile } from "./env.js";
 
 export interface SkipListInput {
   /** The repo's `ignore` globs from config, added to the built-in list. */
@@ -50,6 +51,10 @@ function skipReason(
   isIgnored: Matcher,
   generatedPaths: ReadonlySet<string>,
 ): SkipReason | null {
+  // getChangedFiles already leaves .env* out (S5). This keeps one that arrives another way
+  // from ever reaching the model.
+  if (isEnvFile(file.path)) return "env-file";
+
   // Nothing a comment could attach to, so these skip even AndroidManifest.xml / Info.plist
   // (e.g. a deleted manifest, or a binary plist).
   if (file.binary) return "binary";

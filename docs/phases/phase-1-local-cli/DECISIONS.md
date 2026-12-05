@@ -20,6 +20,28 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-20 · `.env*` files are kept out of the diff by git itself
+- **Date:** 2026-12-05
+- **Task:** 1.6
+- **Decision:** Both `getChangedFiles` diff runs add the pathspec `:(top,glob,icase,exclude)**/.env*`. A separate `getEnvFileChanges` runs `git diff --name-status -z` with the matching include pathspec, so env files are known by name and status only. `applySkipList` also skips any `.env*` path as a second line of defense.
+- **Reason:** S5 says `.env` contents are never read. Before this, the 1.4 diff put their added lines into `ChangedFile.hunks` in memory. Filtering after the fact would still have read them.
+- **Alternatives considered:** Diffing everything and dropping env files afterwards (contents already read); one name-status run for both (breaks the order pairing from P1-12).
+- **Known limit:** detection is by name. A `.env` file renamed to `config.txt` shows up as an added `config.txt` with its contents, like any other file.
+
+### P1-21 · Which `.env*` files get a BLOCKER (approved by Harsh)
+- **Date:** 2026-12-05
+- **Task:** 1.6
+- **Decision:** A `.env*` file (name starts with `.env`, any folder, any case, including `.envrc`) gets a BLOCKER when the PR adds, modifies or renames into it. No BLOCKER when it is deleted (deleting it is the fix), or when the name ends in `.example`, `.sample` or `.template` (`ENV_TEMPLATE_SUFFIXES` in defaults). No `.env*` file is ever read or sent, templates included.
+- **Reason:** A secret added to an already-tracked `.env` is just as leaked as a new file. Templates are committed on purpose, and a BLOCKER on them is noise. This refines the wording "if one is added" in D3.
+- **Alternatives considered:** Added files only (misses new secrets in a tracked file); BLOCKER on templates too (noise).
+
+### P1-22 · Code-made findings are file-level (`FileFinding`)
+- **Date:** 2026-12-05
+- **Task:** 1.6
+- **Decision:** The env finding is a `FileFinding` (in `src/types.ts`): `path, severity, layer, ruleId, title, body, fixType: "GUIDE", fixSteps`, with no `line` or `quote`. It is SECURITY / BLOCKER / GUIDE, `ruleId: null`. The text never includes the path.
+- **Reason:** A D4 `Comment` needs `quote` and a `+` line, which would mean reading the file. GitHub supports file-level review comments for Phase 3. The path comes from the PR author and could carry markdown, so it stays out of the text.
+- **Alternatives considered:** Faking `line: 1` with an empty quote (breaks line validation and S5).
+
 ### P1-15 · `picomatch` for globs
 - **Date:** 2026-12-05
 - **Task:** 1.5

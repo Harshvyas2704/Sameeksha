@@ -37,7 +37,7 @@
 | S2 no execution | | ⏳ |
 | S3 rules/config from base | tests/config/load.test.ts (config; rules in 1.7) | 🚧 |
 | S4 nonce boundaries | | ⏳ |
-| S5 no `.env` reads | | ⏳ |
+| S5 no `.env` reads | tests/filter/envNoRead.test.ts | ✅ |
 | S6 key in header | | ⏳ |
 | S9 debug only internal | tests/config/load.test.ts | ✅ |
 
@@ -52,6 +52,7 @@ Add a row per task as tests are written.
 | 2026-12-04 | 1.3 | tests/config/load.test.ts (20): defaults, merge, no mutation, clear errors (wrong type, typo key, unknown layer, bad enum, zero limit, bad model ID, rulesFile outside repo, YAML line number, duplicate key), S9 debugPrompts ×3, loadConfig reads base not head or working tree (S3), bad ref, bad path. tests/git/show.test.ts (10): read at ref, missing = null, ignores working tree, resolve SHA, bad ref, option-like refs rejected | ✅ 46/46 pass, lint passes | Covers S3, S9 |
 | 2026-12-04 | 1.4 | tests/git/parse.test.ts (15): all statuses incl. rename, exact paths with spaces/quotes/tabs, -U0 line numbers, missing count = 1, pure deletion hunk, header-like content inside a hunk, no-newline marker, empty added line, binary, truncated/malformed hunk, split ignores fake headers, order pairing + mismatch. tests/git/diff.test.ts (11, temp repo): modified (2 hunks), added (space + non-ASCII path), deleted, renamed with edit, binary, mode-only, empty file, three-dot excludes later base commits, no changes, bad ref, no merge base | ✅ 72/72 pass, lint passes | |
 | 2026-12-05 | 1.5 | tests/filter/skipList.test.ts (58): every built-in glob group skipped incl. uppercase extensions; look-alike source files kept (`build.ts`, `distance.ts`, `map.ts`); manifest/plist kept, even inside `build/`/`Pods/`, against `ignore` and `linguist-generated`; config `ignore` with folder, without slash (any folder), dot folder, added to built-ins; linguist-generated; binary; no `+` lines; order kept. tests/git/attributes.test.ts (9): parse set/true/unset/false/unspecified, exact paths, malformed output; temp repo: base `.gitattributes` incl. nested file and `-attr`/`=false`, PR-head and working-tree changes ignored, no paths, bad ref, no `.gitattributes`. tests/filter/index.test.ts (1): end to end on a temp repo | ✅ 140/140 pass, lint passes | |
+| 2026-12-05 | 1.6 | tests/filter/env.test.ts (24): `.env`, `.env.local`, `config/.env.prod`, `.ENV`, `.envrc` detected, look-alikes not; templates; added/modified/renamed flagged, deleted and templates not; all env files listed as skipped; finding shape; path never in comment text. tests/git/envFiles.test.ts (4, temp repo): diff leaves every `.env*` out, name-status lists them with status (incl. rename into `.env.local`, `.env.d/` folder not matched). tests/filter/envNoRead.test.ts (2, S5): canary secret in `.env` files never appears in any git output, result, or fs read across the whole filter pipeline, plus a control showing the check catches a leak. skipList +1 | ✅ 171/171 pass, lint passes | Covers S5 |
 
 ## Manual runs (task 1.19)
 
