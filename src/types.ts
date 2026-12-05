@@ -153,4 +153,33 @@ export interface FileContext {
   imports: ContextLine[];
   /** The hunk contexts merged, sorted, without overlaps. */
   snippets: Snippet[];
+  /**
+   * The ts-morph file on disk matched the head text, so AST positions are trustworthy.
+   * False for non-TS/JS files and for files that differ from head.
+   */
+  astMatchesHead: boolean;
+  /** Signatures of functions called on `+` lines (D3), filled by attachSignatures. */
+  signatures: Signature[];
+}
+
+/** The signature of a called function, cut before its body (D3: one level out only). */
+export interface Signature {
+  name: string;
+  /** Repo-relative path of the file that declares it. */
+  file: string;
+  /** Lines of the whole declaration, body included. */
+  startLine: number;
+  endLine: number;
+  /** `export async function apiCall(userId: string): Promise<Res>` */
+  text: string;
+}
+
+/**
+ * Finds what a name in the code refers to (SPEC §6). ts-morph now, LSP later (D3).
+ * Returns null when there is nothing worth sending: unknown symbol, library code,
+ * not a function, or a declaration outside the repo.
+ */
+export interface SymbolResolver {
+  /** `line` and `column` are 1-based positions in the file at head. */
+  resolve(file: string, line: number, column: number): Signature | null;
 }

@@ -196,6 +196,8 @@ export const CONTEXT_LIMITS = {
   enclosingBlockMaxLines: 150,
   /** Lines before and after a change when no enclosing block fits. */
   windowLines: 30,
+  /** Called-function signatures sent per changed file, in order of first call. */
+  maxSignaturesPerFile: 20,
 } as const;
 
 /** Internal limits that are not user-configurable. */

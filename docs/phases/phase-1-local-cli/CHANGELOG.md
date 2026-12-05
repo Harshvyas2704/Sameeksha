@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-06 · Task 1.11: Signatures via `SymbolResolver`
+- **PR:** (branch `feature/signatures`)
+- **Added:** src/context/tsMorphResolver.ts (`TsMorphResolver`), src/context/signatures.ts (`findCallSites`, `attachSignatures({ resolver, contexts, changedFiles })`), tests/context/signatures.test.ts
+- **Changed:** src/types.ts (`Signature`, `SymbolResolver`, `FileContext.astMatchesHead`, `FileContext.signatures`), src/context/build.ts (sets both new fields), src/context/project.ts (`realPathInsideRepo` exported, accepts absolute paths), src/config/defaults.ts (`CONTEXT_LIMITS.maxSignaturesPerFile`), src/context/index.ts
+- **Notes:** Pipeline: `buildContexts` → `attachSignatures` with `new TsMorphResolver(reviewProject)` and **all** changed files (not only reviewable ones). Each `FileContext.signatures` lists `{ name, file, startLine, endLine, text }` for the prompt (1.14).
+
 ### 2026-12-06 · Task 1.10: Context builder
 - **PR:** (branch `feature/context-builder`)
 - **Added:** src/context/blocks.ts (`findEnclosingBlock`, `findImportSpans`), src/context/build.ts (pure `buildFileContext(file, text, sourceFile)`), src/context/format.ts (`labelLine`, `labelHunk`), src/context/load.ts (`buildContexts({ repoDir, headRef, files, reviewProject })`), tests/context/build.test.ts, tests/context/load.test.ts

@@ -38,6 +38,8 @@ export function buildFileContext(
       hunks,
       imports: [],
       snippets: lineCount === 0 ? [] : [{ ...whole, lines: linesOf(whole) }],
+      astMatchesHead: sourceFile !== null,
+      signatures: [],
     };
   }
 
@@ -57,6 +59,8 @@ export function buildFileContext(
     hunks,
     imports: importLines,
     snippets,
+    astMatchesHead: sourceFile !== null,
+    signatures: [],
   };
 }
 
