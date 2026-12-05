@@ -155,6 +155,13 @@ describe("applySkipList: linguist-generated", () => {
   });
 });
 
+describe("applySkipList: .env files (S5)", () => {
+  it("skips a .env file that reaches it, before any other check", () => {
+    expect(reasonFor("config/.env.prod")).toBe("env-file");
+    expect(reasonFor(".env.example")).toBe("env-file");
+  });
+});
+
 describe("applySkipList: nothing to comment on", () => {
   it("skips binary files", () => {
     const result = applySkipList(

@@ -34,7 +34,7 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 ### Git and filtering
 - [x] **1.4 Diff runner + hunk parser** (`src/git`). Run `git diff -U0 <base>...<head>`, parse into `ChangedFile { path, status, hunks[], addedLines: Set<number> }`. Handle added, deleted, renamed, binary files. Reuse the logic of `parseAddedLines` from `docs/reference/findCalledSignatures.prototype.ts`. Tests with a temp repo.
 - [x] **1.5 Skip list** (`src/filter`). Built-in globs (D3) + config `ignore` + `linguist-generated` from `.gitattributes`. `AndroidManifest.xml` / `Info.plist` are not skipped.
-- [ ] **1.6 `.env` detector.** Added `.env*` files produce a code-only BLOCKER finding; contents are never read (S5). Test that no file read happens.
+- [x] **1.6 `.env` detector.** Added `.env*` files produce a code-only BLOCKER finding; contents are never read (S5). Test that no file read happens.
 
 ### Rules
 - [ ] **1.7 Rules parser + validator** (`src/rules`). Parse `ai-rules.md` (D6 format, including `status: retired`). Validate unique IDs, layer, severity, prefix matches layer. Read from base ref. Clear error messages with line numbers.

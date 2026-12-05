@@ -69,6 +69,12 @@ export const BUILT_IN_SKIP_GLOBS: readonly string[] = [
  */
 export const ALWAYS_REVIEW_GLOBS: readonly string[] = ["**/AndroidManifest.xml", "**/Info.plist"];
 
+/**
+ * `.env*` files ending in one of these are committed on purpose with placeholder values,
+ * so they get no BLOCKER. Their contents are still never read (S5). Compared lowercased.
+ */
+export const ENV_TEMPLATE_SUFFIXES: readonly string[] = [".example", ".sample", ".template"];
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;

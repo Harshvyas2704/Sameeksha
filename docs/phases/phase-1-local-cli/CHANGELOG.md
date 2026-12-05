@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-05 · Task 1.6: `.env` detector
+- **PR:** (branch `feature/env-detector`)
+- **Added:** src/filter/env.ts (pure `isEnvFile`, `isEnvTemplate`, `detectEnvFiles`), tests/filter/env.test.ts, tests/filter/envNoRead.test.ts (S5), tests/git/envFiles.test.ts
+- **Changed:** src/git/diff.ts (`.env*` excluded from both diff runs; new `getEnvFileChanges`), src/filter/index.ts (`findEnvFiles({ repoDir, baseRef, headRef })`), src/filter/skipList.ts (`.env*` path → `env-file`), src/types.ts (`SEVERITIES`, `Severity`, `FileFinding`, `env-file` skip reason), src/config/defaults.ts (`ENV_TEMPLATE_SUFFIXES`), tests/filter/skipList.test.ts
+- **Notes:** `getChangedFiles` no longer returns `.env*` files at all. Call `findEnvFiles` alongside it: it returns `findings` (BLOCKERs to show in output) and `skipped` (to list in the summary). The CLI (1.18) must print `FileFinding`s next to model comments. Phase 3 posts them as file-level review comments.
+
 ### 2026-12-05 · Task 1.5: Skip list
 - **PR:** (branch `feature/skip-list`)
 - **Added:** src/filter/skipList.ts (pure `applySkipList`), src/filter/index.ts (`filterChangedFiles({ repoDir, baseRef, files, config })`), src/git/attributes.ts (`getGeneratedPaths`, `parseCheckAttr`), tests/filter/skipList.test.ts, tests/filter/index.test.ts, tests/git/attributes.test.ts
