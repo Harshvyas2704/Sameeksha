@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-05 · Task 1.9: ts-morph project loader
+- **PR:** (branch `feature/ts-morph-loader`)
+- **Added:** src/context/project.ts (`loadProject(repoDir)`, `addChangedFiles(project, paths)`, `isCodeFile`, `DEFAULT_COMPILER_OPTIONS`), src/context/index.ts, tests/context/project.test.ts
+- **Changed:** package.json (ts-morph ^28)
+- **Removed:** src/context/.gitkeep
+- **Notes:** `loadProject` returns `{ project, repoDir, configPath, configProblems }` with no files added. Call `addChangedFiles` with the reviewable paths to get `SourceFile`s for 1.10 to 1.12. Files come from disk, so the head must be checked out. Signature lookup (1.11) must skip declarations whose real path is outside the repo (see P1-32).
+
 ### 2026-12-05 · Task 1.8: Layer detection + rule selection
 - **PR:** (branch `feature/layer-detection`)
 - **Added:** src/rules/imports.ts (pure `extractImports`), src/rules/layers.ts (pure `buildTriggers`, `detectLayers`, `selectRules`), src/rules/select.ts (`selectRulesForChanges({ repoDir, headRef, files, rules, config })`), tests/rules/imports.test.ts, tests/rules/layers.test.ts, tests/rules/select.test.ts

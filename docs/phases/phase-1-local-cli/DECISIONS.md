@@ -20,6 +20,34 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-29 · `ts-morph@^28`
+- **Date:** 2026-12-05
+- **Task:** 1.9
+- **Decision:** Add `ts-morph@^28` (in the CLAUDE.md §6 stack). It bundles its own TypeScript (6.0.2), which is the compiler used for the reviewed repo.
+- **Reason:** Stack choice for code analysis. No install scripts. Using the bundled compiler keeps the reviewed repo's own `typescript` (never installed, S2) out of the picture.
+- **Alternatives considered:** Raw TypeScript compiler API (more code for AST walking in 1.10 to 1.12).
+
+### P1-30 · Root `tsconfig.json`, parsed with the TypeScript API, with forced options
+- **Date:** 2026-12-05
+- **Task:** 1.9
+- **Decision:** Only `<repo>/tsconfig.json` is used. It is read with `ts.readConfigFile` + `parseJsonConfigFileContent`: missing or invalid JSON → in-memory default (`allowJs`, `checkJs: false`, ESNext, Bundler resolution, `skipLibCheck`, not strict). Problems such as an `extends` into a missing `node_modules` are counted and logged (`TSCONFIG_PARTIAL`), and the readable options are kept. `noEmit: true` and `allowJs: true` are always forced. `checkJs` stays as configured.
+- **Reason:** ts-morph silently drops a broken `extends`. Parsing it ourselves makes that visible as a count. `noEmit` guarantees nothing is written into the repo. `allowJs` lets changed `.js` files load in TS repos without turning on JS type errors.
+- **Alternatives considered:** Nearest tsconfig per changed file (better for monorepos, but more work; revisit after 1.19 runs on real repos); `jsconfig.json` support (later if needed).
+
+### P1-31 · Files are read from disk, added on demand
+- **Date:** 2026-12-05
+- **Task:** 1.9
+- **Decision:** The project uses the real file system, so the PR head must be checked out in `repoDir` (true in the Action after checkout; the CLI (1.18) should check that `--head` is the checked-out commit). No files are added up front (`skipAddingFilesFromTsConfig`, `skipFileDependencyResolution`). `addChangedFiles` adds the changed code files, and the type checker loads imports when it needs them.
+- **Reason:** Loading every file from a large tsconfig is slow, and only changed files and what they import matter (D3).
+- **Alternatives considered:** An in-memory file system filled from `git cat-file` at head (would need every imported file too).
+
+### P1-32 · Changed files must really live inside the repo, outside `.git/`
+- **Date:** 2026-12-05
+- **Task:** 1.9
+- **Decision:** `addChangedFiles` resolves each path with `realpath` and skips it if the real location is outside the repo or inside `.git/`. Missing files and broken links are skipped.
+- **Reason:** A PR can add `x.ts` as a symlink to `.git/config` (where `actions/checkout` keeps the token) or to a file on the runner. Without this check its text would be sent to the model as code. 1.11 must apply the same check to the files that signatures come from.
+- **Alternatives considered:** Checking the path string only (symlinks get through).
+
 ### P1-26 · Layer detection = case-insensitive substring match
 - **Date:** 2026-12-05
 - **Task:** 1.8
