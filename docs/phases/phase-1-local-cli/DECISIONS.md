@@ -20,6 +20,34 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-33 · Enclosing block = outermost function/class that fits in 150 lines
+- **Date:** 2026-12-06
+- **Task:** 1.10
+- **Decision:** For each hunk, walk up from the first changed code line through the AST. Among the functions, methods, classes, arrow functions and type declarations that contain the whole hunk, take the **outermost** one with at most 150 lines. An arrow or function expression assigned to a `const` is widened to its variable statement (`const Profile = () => {...}`), and JSDoc is included. If none fits, or the hunk spans two blocks, use ±30 lines around the change, clamped to the file.
+- **Reason:** "Outermost that fits" gives a change inside a `useEffect` callback the whole component when the component is small, and only the callback when the component is huge (D3 example: 900-line component → ±30, unless the change sits in a small inner function).
+- **Alternatives considered:** Innermost block (often just a 3-line callback, too little context); outermost block regardless of size (D3 caps it at 150).
+
+### P1-34 · A whole file replaces blocks and imports
+- **Date:** 2026-12-06
+- **Task:** 1.10
+- **Decision:** A file with fewer than 300 lines is sent whole as one snippet, with no separate import section. Hunk contexts are still computed (batching may use them). Otherwise, the hunk contexts are merged into sorted snippets without overlaps, and the import section lists only the import lines no snippet already shows. Non-TS/JS files get windows and no import section.
+- **Reason:** The whole file already holds the enclosing blocks and the imports. Sending them twice only costs tokens.
+- **Alternatives considered:** Sending all four layers always (duplicates); regex imports for non-TS files (low value next to a window).
+
+### P1-35 · File text comes from the head ref; ts-morph must match it
+- **Date:** 2026-12-06
+- **Task:** 1.10
+- **Decision:** `buildContexts` reads each file with `git cat-file` at the head ref. It uses the ts-morph `SourceFile` (read from disk) only if its text is identical. Otherwise that file gets windows instead of blocks, and the count is logged (`headMismatch`).
+- **Reason:** Line numbers must match the diff, or comments land on the wrong lines. Reading at head also never follows a symlink on disk.
+- **Alternatives considered:** Trusting the working tree (wrong lines when it differs from head).
+
+### P1-36 · Line labels
+- **Date:** 2026-12-06
+- **Task:** 1.10
+- **Decision:** `L41 + text` for a `+` line, `L40   text` for unchanged context, `    - text` (no number) for a removed line. `labelLine` and `labelHunk` live in `src/context/format.ts` for the prompt builder.
+- **Reason:** D3 labels lines with their new-file number. Removed lines have no new-file number, and a comment may only target a `+` line.
+- **Alternatives considered:** Old line numbers on removed lines (the model could pick them as targets).
+
 ### P1-29 · `ts-morph@^28`
 - **Date:** 2026-12-05
 - **Task:** 1.9

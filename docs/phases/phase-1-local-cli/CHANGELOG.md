@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-06 · Task 1.10: Context builder
+- **PR:** (branch `feature/context-builder`)
+- **Added:** src/context/blocks.ts (`findEnclosingBlock`, `findImportSpans`), src/context/build.ts (pure `buildFileContext(file, text, sourceFile)`), src/context/format.ts (`labelLine`, `labelHunk`), src/context/load.ts (`buildContexts({ repoDir, headRef, files, reviewProject })`), tests/context/build.test.ts, tests/context/load.test.ts
+- **Changed:** src/types.ts (`ContextLine`, `HunkContext`, `Snippet`, `FileContext`), src/config/defaults.ts (`CONTEXT_LIMITS`: 300 / 150 / 30), src/context/project.ts (`addChangedFile` for one path), src/context/index.ts
+- **Notes:** `FileContext` = `{ path, status, lineCount, fullFile, hunks[] (kind block/window, blockName, startLine, endLine), imports[], snippets[] }`. Every `ContextLine` has `added`, so the prompt can mark `+` lines. Batching (1.13) can size a file from `snippets` + `imports`, and split an oversized one by `hunks`.
+
 ### 2026-12-05 · Task 1.9: ts-morph project loader
 - **PR:** (branch `feature/ts-morph-loader`)
 - **Added:** src/context/project.ts (`loadProject(repoDir)`, `addChangedFiles(project, paths)`, `isCodeFile`, `DEFAULT_COMPILER_OPTIONS`), src/context/index.ts, tests/context/project.test.ts

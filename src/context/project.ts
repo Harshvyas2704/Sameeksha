@@ -83,13 +83,18 @@ export function addChangedFiles(
 ): SourceFile[] {
   const added: SourceFile[] = [];
   for (const path of paths) {
-    if (!isCodeFile(path)) continue;
-    const absolute = realPathInsideRepo(reviewProject.repoDir, path);
-    if (absolute === null) continue;
-    const sourceFile = reviewProject.project.addSourceFileAtPathIfExists(absolute);
+    const sourceFile = addChangedFile(reviewProject, path);
     if (sourceFile) added.push(sourceFile);
   }
   return added;
+}
+
+/** One file of addChangedFiles: null if it is not code, missing, or not really in the repo. */
+export function addChangedFile(reviewProject: ReviewProject, path: string): SourceFile | null {
+  if (!isCodeFile(path)) return null;
+  const absolute = realPathInsideRepo(reviewProject.repoDir, path);
+  if (absolute === null) return null;
+  return reviewProject.project.addSourceFileAtPathIfExists(absolute) ?? null;
 }
 
 export function isCodeFile(path: string): boolean {

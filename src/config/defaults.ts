@@ -188,6 +188,16 @@ export const BUILT_IN_LAYER_TRIGGERS: Readonly<Record<Layer, readonly string[]>>
   GENERAL: [],
 };
 
+/** D3 context sizes. Fixed by the decision, not user-configurable. */
+export const CONTEXT_LIMITS = {
+  /** A file with fewer lines than this is sent whole. */
+  fullFileMaxLines: 300,
+  /** An enclosing function/class longer than this is replaced by a window. */
+  enclosingBlockMaxLines: 150,
+  /** Lines before and after a change when no enclosing block fits. */
+  windowLines: 30,
+} as const;
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;
