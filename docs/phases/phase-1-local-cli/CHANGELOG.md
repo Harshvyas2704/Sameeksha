@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-05 · Task 1.8: Layer detection + rule selection
+- **PR:** (branch `feature/layer-detection`)
+- **Added:** src/rules/imports.ts (pure `extractImports`), src/rules/layers.ts (pure `buildTriggers`, `detectLayers`, `selectRules`), src/rules/select.ts (`selectRulesForChanges({ repoDir, headRef, files, rules, config })`), tests/rules/imports.test.ts, tests/rules/layers.test.ts, tests/rules/select.test.ts
+- **Changed:** src/config/defaults.ts (`BUILT_IN_LAYER_TRIGGERS`), src/rules/index.ts (exports)
+- **Notes:** Pass the reviewable files from the skip list and all rules from `loadRules`. It returns `{ layers, rules }`: `layers` (GENERAL always included) feeds the summary "Touches: ..." line and the critic's off-topic check (Phase 2); `rules` goes into the prompt (1.14). Each file is read once at head here. The context builder (1.10) may want to share that read.
+
 ### 2026-12-05 · Task 1.7: Rules parser + validator
 - **PR:** (branch `feature/rules-parser`)
 - **Added:** src/rules/parse.ts (pure `parseRules`, `activeRules`, `RulesError`), src/rules/load.ts (`loadRules({ repoDir, baseRef, path })`), src/rules/index.ts, tests/rules/parse.test.ts, tests/rules/load.test.ts

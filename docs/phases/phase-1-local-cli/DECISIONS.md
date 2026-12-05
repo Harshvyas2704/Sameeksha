@@ -20,6 +20,27 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-26 · Layer detection = case-insensitive substring match
+- **Date:** 2026-12-05
+- **Task:** 1.8
+- **Decision:** A layer is detected when any of its triggers appears, lowercased, as a substring of a `+` line or an import statement of a reviewable file. Triggers = `BUILT_IN_LAYER_TRIGGERS` (in `src/config/defaults.ts`) + `detect` keywords of active rules on that layer + config `layers.<LAYER>.add`. GENERAL is always detected. Retired rules' keywords are not used.
+- **Reason:** D6 asks for text matching biased toward including too much. Substrings catch `handleLogout`, `FETCH(` and `navigation.reset` without a word-boundary rule per keyword. A false positive costs a few tokens.
+- **Alternatives considered:** Word-boundary or regex triggers (misses `handleLogout`, harder for tech leads to write); file-extension rules like `.tsx` → UI (D6 says text, and the logout example must not turn UI on).
+
+### P1-27 · Imports come from the head file, extracted with regexes
+- **Date:** 2026-12-05
+- **Task:** 1.8
+- **Decision:** `selectRulesForChanges` reads each reviewable file at the head ref (`git cat-file`, one at a time) and `extractImports` pulls out import statements: JS/TS (also multi-line, `require`, dynamic `import()`), plus single-line `import x.y` (Swift, Kotlin, Java) and Python `from x import y`.
+- **Reason:** Keyword matching only needs the import text, not an AST. ts-morph arrives in 1.9 and only covers TS/JS, while layer detection should also work on native files. Reading at the head ref matches the diff, not whatever is checked out.
+- **Alternatives considered:** Waiting for ts-morph (TS/JS only, couples detection to the context builder); scanning the whole file (turns on layers for code the PR did not touch).
+
+### P1-28 · Rule selection threshold is inclusive
+- **Date:** 2026-12-05
+- **Task:** 1.8
+- **Decision:** With fewer than `limits.ruleFilterThreshold` active rules, all are sent. At the threshold or above, only rules of detected layers plus every GENERAL rule are sent. Order follows the rules file.
+- **Reason:** D6 says "fewer than 25 = send all. 25 or more = filter".
+- **Alternatives considered:** None.
+
 ### P1-23 · Strict rules-file parsing, all problems reported at once
 - **Date:** 2026-12-05
 - **Task:** 1.7
