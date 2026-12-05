@@ -14,8 +14,17 @@ export class GitError extends Error {
 }
 
 export async function runGit(repoDir: string, args: string[]): Promise<string> {
+  return runGitWithInput(repoDir, args, "");
+}
+
+/** Runs git with `input` written to its stdin (for `--stdin` commands). */
+export async function runGitWithInput(
+  repoDir: string,
+  args: string[],
+  input: string,
+): Promise<string> {
   // execFile, not a shell: arguments are passed as-is and never interpreted (S2).
-  const { stdout } = await execFileAsync("git", args, {
+  const pending = execFileAsync("git", args, {
     cwd: repoDir,
     encoding: "utf8",
     timeout: GIT_TIMEOUT_MS,
@@ -23,5 +32,11 @@ export async function runGit(repoDir: string, args: string[]): Promise<string> {
     // Never pop up a pager or credential prompt.
     env: { ...process.env, GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0" },
   });
+  // If git exits early, writing fails with EPIPE. The exit itself rejects `pending`,
+  // so this stream error is only kept from crashing the process.
+  pending.child.stdin?.on("error", () => undefined);
+  // Closing stdin also matters with no input: git never waits on it.
+  pending.child.stdin?.end(input);
+  const { stdout } = await pending;
   return stdout;
 }

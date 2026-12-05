@@ -20,6 +20,41 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-15 · `picomatch` for globs
+- **Date:** 2026-12-05
+- **Task:** 1.5
+- **Decision:** Add `picomatch@^4` (and `@types/picomatch@^4` as a dev dependency).
+- **Reason:** Listed in the CLAUDE.md §6 stack. No dependencies, no install scripts, already in the tree through vitest. Brace and `**` support we'd otherwise write by hand.
+- **Alternatives considered:** `minimatch` (has dependencies); Node's `path.matchesGlob` (no `nocase` or `dot` options).
+
+### P1-16 · `linguist-generated` comes from the base ref via `git check-attr --source`
+- **Date:** 2026-12-05
+- **Task:** 1.5
+- **Decision:** Run `git -c core.attributesFile=/dev/null check-attr --source=<base> -z --stdin linguist-generated` for all changed paths. `set` and `true` count as generated; `unset`, `false` and unspecified do not.
+- **Reason:** Same reasoning as S3: a PR must not mark its own files as generated to hide them from review. Git applies its own pattern rules, including nested `.gitattributes` files, so we don't reimplement them. Needs git 2.40+ (CI runners and local git are newer).
+- **Alternatives considered:** Parsing the root `.gitattributes` ourselves (misses nested files, re-implements gitattributes matching); reading it from the working tree (PR head controls it).
+
+### P1-17 · Built-in skip globs
+- **Date:** 2026-12-05
+- **Task:** 1.5
+- **Decision:** The D3 list lives in `BUILT_IN_SKIP_GLOBS` in `src/config/defaults.ts`. Details: lockfiles = `*.lock` + `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `bun.lockb`, `go.sum`; `Pods/` is skipped in any folder (not only `ios/`); `*.min.*`, `*.map`, `*.snap`, `__snapshots__/`; images include `.svg`. Matching is case-insensitive (`LOGO.PNG`) and includes dot folders (`.next/`).
+- **Reason:** Covers the common cases named in D3 with a short list. Native iOS repos keep `Pods/` at the root.
+- **Alternatives considered:** Exact file names for every lockfile (longer list, same effect).
+
+### P1-18 · Config `ignore` glob semantics
+- **Date:** 2026-12-05
+- **Task:** 1.5
+- **Decision:** A glob with a `/` matches from the repo root (`src/generated/**`). A glob without a `/` matches the file name in any folder (`*.pb.ts`), like `.gitignore`. Dotfiles match. Case-sensitive. `ignore` adds to the built-in list, it never replaces it.
+- **Reason:** Matches what people expect from `.gitignore`. picomatch's `basename` option also applies to globs with `/`, so the rewrite (`*.pb.ts` → `**/*.pb.ts`) is done in our code.
+- **Alternatives considered:** Plain picomatch semantics (`*.pb.ts` would match root files only, a likely surprise).
+
+### P1-19 · Skip order and what "always reviewed" overrides
+- **Date:** 2026-12-05
+- **Task:** 1.5
+- **Decision:** Checks run in this order, first match wins: `binary` → `no-added-lines` → always-reviewed (`AndroidManifest.xml`, `Info.plist`: keep) → `built-in` → `config-ignore` → `linguist-generated`. Files with no `+` lines (deleted, mode-only, empty, pure deletions) are skipped.
+- **Reason:** A comment can only target a `+` line (D3, hard rule 7), so a file without one has nothing to review. The two manifests beat every glob, including `ignore` and `linguist-generated`, because D3 calls them security-relevant. Trade-off: if a repo commits `ios/Pods/`, its vendored `Info.plist` files are reviewed too.
+- **Alternatives considered:** Letting built-in folder globs (`Pods/`, `build/`) skip the manifests (lets a skip glob hide a security-relevant file).
+
 ### P1-12 · Diff = name-status (-z) + -U0 patch, paired by order
 - **Date:** 2026-12-04
 - **Task:** 1.4
