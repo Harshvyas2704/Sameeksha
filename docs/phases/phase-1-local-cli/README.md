@@ -37,7 +37,7 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 - [x] **1.6 `.env` detector.** Added `.env*` files produce a code-only BLOCKER finding; contents are never read (S5). Test that no file read happens.
 
 ### Rules
-- [ ] **1.7 Rules parser + validator** (`src/rules`). Parse `ai-rules.md` (D6 format, including `status: retired`). Validate unique IDs, layer, severity, prefix matches layer. Read from base ref. Clear error messages with line numbers.
+- [x] **1.7 Rules parser + validator** (`src/rules`). Parse `ai-rules.md` (D6 format, including `status: retired`). Validate unique IDs, layer, severity, prefix matches layer. Read from base ref. Clear error messages with line numbers.
 - [ ] **1.8 Layer detection + rule selection.** Built-in triggers per layer, rule `detect` keywords, config overrides. Scan `+` lines and imports. Select all active rules if < threshold, else detected layers + GENERAL.
 
 ### Context
