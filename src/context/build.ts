@@ -41,6 +41,7 @@ export function buildFileContext(
       astMatchesHead: sourceFile !== null,
       signatures: [],
       diagnostics: [],
+      linkedFiles: [],
     };
   }
 
@@ -63,6 +64,7 @@ export function buildFileContext(
     astMatchesHead: sourceFile !== null,
     signatures: [],
     diagnostics: [],
+    linkedFiles: [],
   };
 }
 

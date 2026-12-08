@@ -20,6 +20,34 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-42 · What the token estimate counts
+- **Date:** 2026-12-08
+- **Task:** 1.13
+- **Decision:** `estimateFileTokens` = ceil(chars ÷ 4) over: a fixed header allowance (`BATCH_ESTIMATE.fileHeaderChars`, 120) + path, labeled snippet lines (`labelLine` + newline), removed lines (`    - text`), labeled import lines, signatures (file + text), and formatted diagnostics. The estimate uses the same label functions the prompt will use.
+- **Reason:** D3 says characters ÷ 4 on the code sent. Counting the labels and extras keeps the estimate close to the real prompt without rendering it. Instructions and rules are outside the 26k code budget.
+- **Alternatives considered:** Counting raw source characters only (under-counts labels and signatures); a real tokenizer (new dependency, provider-specific).
+
+### P1-43 · Links come from the compiler; a group too big is broken up
+- **Date:** 2026-12-08
+- **Task:** 1.13
+- **Decision:** `attachLinks` (src/context) fills `FileContext.linkedFiles` with the other changed files each file imports or re-exports from, resolved by ts-morph (tsconfig `paths`, barrels), real paths inside the repo only. Batching treats links as undirected and chains them (A→B→C is one group). A group that fits the budget becomes one unit. A group over the budget is packed file by file.
+- **Reason:** D3 wants linked files in one batch. Regex on import strings cannot resolve aliases. Breaking an oversized group is the only option that still respects the budget.
+- **Alternatives considered:** Splitting a big group into the largest sub-groups that fit (more code, small gain for now).
+
+### P1-44 · Splitting by snippet, then by lines; every part keeps imports and signatures
+- **Date:** 2026-12-08
+- **Task:** 1.13
+- **Decision:** A file over the budget is split along its snippets (each holds one or more merged hunks), packed in order into parts. A snippet too big on its own (e.g. a new 3,000-line file) is cut into runs of whole lines. Each part keeps the file's imports and signatures. A hunk goes to the part showing its first `+` line, a diagnostic to the part showing its line. At least half the budget is kept for code in each part. Parts are numbered (`part: { index, count }`).
+- **Reason:** "Split by hunks" (D3), but merged snippets are the smallest units that do not cut a function in half. Imports and signatures are small and help every part.
+- **Alternatives considered:** One hunk per part (a split inside one merged snippet would repeat lines).
+
+### P1-45 · First-fit decreasing, then diff order
+- **Date:** 2026-12-08
+- **Task:** 1.13
+- **Decision:** Units are placed largest first into the first batch with room (ties by diff order). Then files are sorted by diff order inside each batch (parts in order), and batches by their first file. More than `limits.maxBatches` batches sets `summaryOnly`. The batches are still returned, so the summary step can use them.
+- **Reason:** Largest-first packs tighter than diff order, so fewer requests. The final ordering makes the prompt read in diff order. No randomness (R5).
+- **Alternatives considered:** Packing in diff order (more batches for the same PR).
+
 ### P1-40 · Which compiler errors count as "missing dependency"
 - **Date:** 2026-12-06
 - **Task:** 1.12

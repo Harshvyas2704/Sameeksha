@@ -162,6 +162,8 @@ export interface FileContext {
   signatures: Signature[];
   /** Compiler errors in this file (D3), filled by attachDiagnostics. */
   diagnostics: TypeDiagnostic[];
+  /** Other changed files this one imports (repo-relative), filled by attachLinks. */
+  linkedFiles: string[];
 }
 
 /** One TypeScript compiler error in a changed file. */
@@ -195,4 +197,28 @@ export interface Signature {
 export interface SymbolResolver {
   /** `line` and `column` are 1-based positions in the file at head. */
   resolve(file: string, line: number, column: number): Signature | null;
+}
+
+// --- Batching (src/batch) ---
+
+/** One file (or one part of a file too big for a batch) inside a batch. */
+export interface BatchFile {
+  context: FileContext;
+  /** Set when the file was split by hunk (D3): part `index` of `count`, 1-based. */
+  part: { index: number; count: number } | null;
+  /** Estimated tokens: characters ÷ 4 (D3). */
+  tokens: number;
+}
+
+/** The files sent in one model request. */
+export interface Batch {
+  files: BatchFile[];
+  tokens: number;
+}
+
+export interface BatchPlan {
+  batches: Batch[];
+  totalTokens: number;
+  /** D3: more than `maxBatches` batches. Only a summary is produced, no line comments. */
+  summaryOnly: boolean;
 }
