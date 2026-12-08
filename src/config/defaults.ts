@@ -204,6 +204,14 @@ export const CONTEXT_LIMITS = {
   maxDiagnosticMessageChars: 300,
 } as const;
 
+/** D3 batching. The token budget and batch limit are in config (`limits`). */
+export const BATCH_ESTIMATE = {
+  /** Token estimate: characters ÷ 4. */
+  charsPerToken: 4,
+  /** Rough size of a file's header in the prompt (path, status, section labels). */
+  fileHeaderChars: 120,
+} as const;
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;

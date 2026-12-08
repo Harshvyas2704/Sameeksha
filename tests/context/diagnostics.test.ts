@@ -131,6 +131,7 @@ describe("selectDiagnostics", () => {
     astMatchesHead: true,
     signatures: [],
     diagnostics: [],
+    linkedFiles: [],
   });
   const diag = (line: number, code = 2322, message = "m"): TypeDiagnostic => ({
     file: "a.ts",

@@ -47,7 +47,7 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 - [x] **1.12 Diagnostics.** `getPreEmitDiagnostics` for changed files only, filter "Cannot find module", format as short messages (`file:line message`).
 
 ### Batching and prompt
-- [ ] **1.13 Batching** (`src/batch`). chars ÷ 4 estimate, budget from config, keep linked changed files together, split oversized files by hunk, > maxBatches = summary-only flag.
+- [x] **1.13 Batching** (`src/batch`). chars ÷ 4 estimate, budget from config, keep linked changed files together, split oversized files by hunk, > maxBatches = summary-only flag.
 - [ ] **1.14 Prompt builder** (`src/prompt`). Instructions (real problems only, no style, empty is fine, injection = report), selected rules, diagnostics, code in nonce boundaries (S4). Snapshot test with a fixed nonce injected for testing only.
 
 ### Model and validation

@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-08 · Task 1.13: Batching
+- **PR:** (branch `feature/batching`)
+- **Added:** src/batch/estimate.ts (`charsToTokens`, `estimateFileTokens`), src/batch/split.ts (`splitFileContext`), src/batch/pack.ts (`planBatches`), src/batch/index.ts (`batchContexts` with a log line), src/context/links.ts (`attachLinks`), tests/batch/{helpers,estimate.test,pack.test}.ts, tests/context/links.test.ts
+- **Changed:** src/types.ts (`FileContext.linkedFiles`, `BatchFile`, `Batch`, `BatchPlan`), src/context/build.ts, src/context/index.ts, src/config/defaults.ts (`BATCH_ESTIMATE`), tests/context/{signatures,diagnostics}.test.ts (fixture field)
+- **Removed:** src/batch/.gitkeep
+- **Notes:** Pipeline: `buildContexts` → `attachSignatures` → `attachDiagnostics` → `attachLinks` → `batchContexts(contexts, config.limits)`. Each `BatchFile` has its `context`, `part` (null unless split) and `tokens`. On `summaryOnly`, the review step (1.18 / Phase 2) should ask for a summary only and add "PR too large for full review, consider splitting."
+
 ### 2026-12-06 · Task 1.12: Diagnostics
 - **PR:** (branch `feature/diagnostics`)
 - **Added:** src/context/diagnostics.ts (`attachDiagnostics(reviewProject, contexts)`, pure `selectDiagnostics`, `MISSING_DEPENDENCY_CODES`), tests/context/diagnostics.test.ts

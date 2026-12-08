@@ -7,6 +7,7 @@ export {
 } from "./blocks.js";
 export { attachDiagnostics, MISSING_DEPENDENCY_CODES, selectDiagnostics } from "./diagnostics.js";
 export { formatDiagnostic, labelHunk, labelLine } from "./format.js";
+export { attachLinks } from "./links.js";
 export { buildContexts, type BuildContextsOptions } from "./load.js";
 export {
   attachSignatures,

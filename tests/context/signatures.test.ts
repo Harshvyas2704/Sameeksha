@@ -289,6 +289,7 @@ describe("attachSignatures: cap per file", () => {
       astMatchesHead: true,
       signatures: [],
       diagnostics: [],
+      linkedFiles: [],
     };
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const [result] = attachSignatures({ resolver, contexts: [context], changedFiles: [] });
