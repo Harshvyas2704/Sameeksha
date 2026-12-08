@@ -20,10 +20,53 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-49 · Gemini call: `@google/genai@^3`, `responseJsonSchema`, our own retries
+- **Date:** 2026-12-08
+- **Task:** 1.15
+- **Decision:** Add `@google/genai@^3` (in the stack). Call `models.generateContent` with `systemInstruction` = prompt.system, one user part = prompt.user, `responseMimeType: "application/json"`, `responseJsonSchema` (JSON Schema with `propertyOrdering`), `temperature: 0`. The SDK's own retries stay off (`retryOptions` unset): we retry at most 2 times, only on 429 / 5xx, after 2 s and 4 s (`AI_LIMITS`). Per-request timeout 120 s via `httpOptions.timeout`. Text is read from the first candidate's non-thought parts.
+- **Reason:** Checked in the SDK 3.8 typings: `responseJsonSchema` is the current structured-output field and supports `propertyOrdering`. The SDK sends the key as `x-goog-api-key` (S6, verified by a test through the real SDK with a fake `fetch`). Owning the retry loop keeps R4 exact and testable. `temperature: 0` helps R5.
+- **Alternatives considered:** `responseSchema` (OpenAPI subset, older); SDK retries (default 5 attempts, also on other codes).
+
+### P1-50 · Provider returns a validated result; failures are coded `ProviderError`s
+- **Date:** 2026-12-08
+- **Task:** 1.15
+- **Decision:** `ReviewProvider.review(prompt) → ProviderReview { result, droppedComments, inputTokens, outputTokens }`. The provider parses and validates with `src/review/schema.ts` before returning (R3). Every failure becomes a `ProviderError` with a code (`AI_NO_KEY`, `AI_AUTH`, `AI_BAD_REQUEST`, `AI_RATE_LIMITED`, `AI_UNAVAILABLE`, `AI_TIMEOUT`, `AI_NETWORK`, `AI_EMPTY_RESPONSE`, `AI_BAD_JSON`); the raw SDK error is dropped. `createGeminiProvider` reads `GEMINI_API_KEY` and throws `AI_NO_KEY` when it is missing.
+- **Reason:** SPEC §6 says the provider returns a `ReviewResult`. Coded errors let core code exit 0 with a clear reason (R1) and log a code without content (S1).
+- **Alternatives considered:** Returning raw JSON for core to validate (every provider would need the same glue).
+
+### P1-51 · Schema v0 details
+- **Date:** 2026-12-08
+- **Task:** 1.16
+- **Decision:** The model returns `{ comments, summary }` (comments first, so the summary reflects them); code adds `schemaVersion: 0`. The envelope must be valid or the whole response is `AI_BAD_JSON`. Each comment is validated alone with zod `superRefine` (COMMIT needs `fixCode`, GUIDE needs non-empty `fixSteps`, `startLine ≤ line`) and dropped if invalid. Size limits (`REVIEW_LIMITS`: 100 comments, title 200, body 4,000, fixCode 4,000, 20 steps...) are enforced in zod, not trusted to the model.
+- **Reason:** One bad comment should not sink a useful review. Asking the model for a constant version number only adds a way to fail.
+- **Alternatives considered:** Rejecting the whole response on any bad comment (loses good comments).
+
+### P1-52 · Line mapping details
+- **Date:** 2026-12-08
+- **Task:** 1.17
+- **Decision:** Quotes are compared trimmed, after stripping a copied label (`L41 + `, `+ `). If `line` does not hold the quote, the file's `+` lines are searched and the match closest to `line` wins; `startLine` shifts by the same amount. A comment whose path is not a reviewed file, or whose quote is on no `+` line, becomes a note. A range must be all `+` lines in one hunk; otherwise `startLine` is dropped and a COMMIT becomes GUIDE with a generated step ("Replace lines X to Y with the example code below...") unless steps exist. `startLine === line` is treated as a single line.
+- **Reason:** D3/D4. Closest match handles repeated lines (`save(user);` twice). Keeping the model's code as an example is more useful than dropping the fix.
+- **Alternatives considered:** Fuzzy (non-exact) quote matching (risks wrong lines).
+
+### P1-53 · Pipeline order and failure handling
+- **Date:** 2026-12-08
+- **Task:** 1.18
+- **Decision:** `runReview` (src/review/run.ts): resolve refs → config and rules from base → diff, `.env` names, skip list → layer detection and rule selection → create the provider (missing key = skip before any ts-morph work) → contexts, signatures, diagnostics, links → batches → one prompt and provider call per batch → line mapping. A provider error on the first batch = `skipped`, on a later batch = `partial` (earlier comments kept, no more calls). More than `maxBatches` = `skipped` with `PR_TOO_LARGE` and the D3 summary, **no AI call** in Phase 1. Batch summaries are joined. Comments are sorted by diff order, then line. The report is plain data (A3); the provider factory is passed in (A1).
+- **Reason:** R1 (AI failures never fail), S3, S5. Stopping after a 429 avoids hammering a limited key. A summary-only AI call for huge PRs can come in Phase 2 if wanted.
+- **Alternatives considered:** Continuing after a failed batch (likely fails again for 429 / auth).
+
+### P1-54 · CLI shape, exit codes and bundle
+- **Date:** 2026-12-08
+- **Task:** 1.18
+- **Decision:** `sameeksha review --base <ref> [--head <ref>=HEAD] [--json] [--config <path>]`, parsed with `node:util` `parseArgs` (no new dependency). Exit 0 = done, also on AI failure (R1); 1 = invalid config / rules, bad ref, not a repo, or a bug (only the error type is printed, R2/S1); 2 = bad arguments. `--json` prints the whole `ReviewReport` (it contains the `ReviewResult` fields plus notes, findings, skipped files, stats). The repo is the git top folder of the current directory. `npm run review` builds first; the esbuild banner defines `require`, `__filename`, `__dirname`, which ts-morph's bundled TypeScript needs in an ESM bundle.
+- **Reason:** Matches the task and CLAUDE.md §8. A report superset keeps one JSON shape for the CLI and the Phase 3 Action.
+- **Alternatives considered:** A CLI library like commander (dependency for four flags); printing only `ReviewResult` (loses env findings and notes).
+
 ### P1-46 · Prompt = system (instructions + rules) and user (code in boundaries)
 - **Date:** 2026-12-08
 - **Task:** 1.14
 - **Decision:** `buildPrompt` returns `{ system, user, nonce }`. The system message holds Sameeksha's instructions (D4 prompt rules, D8 injection handling, field rules for `line`/`quote`/`startLine`, severity caps, fix types, "dependencies are not installed") and the selected rules with layer and default severity. The user message holds a short header (batch n of m, detected layers) and one boundary per file. Everything taken from the PR (code lines, removed lines, block names, imports, signatures, compiler messages, the path) is inside the boundary. Rules come from the base branch and stay outside.
+- **Approved:** Harsh approved the instruction wording on 2026-12-08.
 - **Reason:** The model gets one trusted channel (system) and one data channel (user). Signatures and compiler messages quote PR code, so they need the boundary too.
 - **Alternatives considered:** Everything in one message (instructions and data mixed).
 

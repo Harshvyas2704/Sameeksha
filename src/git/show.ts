@@ -43,3 +43,12 @@ export async function readFileAtRef(
     throw new GitError("GIT_FAILED", `Could not read ${path} at ${ref}`);
   }
 }
+
+/** The top folder of the git repo that contains `dir`. Throws GIT_FAILED outside a repo. */
+export async function findRepoRoot(dir: string): Promise<string> {
+  try {
+    return (await runGit(dir, ["rev-parse", "--show-toplevel"])).trim();
+  } catch {
+    throw new GitError("GIT_FAILED", "Not inside a git repository");
+  }
+}

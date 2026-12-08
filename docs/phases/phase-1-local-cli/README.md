@@ -48,15 +48,15 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 
 ### Batching and prompt
 - [x] **1.13 Batching** (`src/batch`). chars ÷ 4 estimate, budget from config, keep linked changed files together, split oversized files by hunk, > maxBatches = summary-only flag.
-- [ ] **1.14 Prompt builder** (`src/prompt`). Instructions (real problems only, no style, empty is fine, injection = report), selected rules, diagnostics, code in nonce boundaries (S4). Snapshot test with a fixed nonce injected for testing only.
+- [x] **1.14 Prompt builder** (`src/prompt`). Instructions (real problems only, no style, empty is fine, injection = report), selected rules, diagnostics, code in nonce boundaries (S4). Snapshot test with a fixed nonce injected for testing only.
 
 ### Model and validation
-- [ ] **1.15 `ReviewProvider` + Gemini provider** (`src/providers`). `@google/genai`, structured JSON output matching schema v0 with property ordering, model from config, key from `GEMINI_API_KEY` env, timeout, retry on 429/5xx (R4). Missing key = skip message, exit 0.
-- [ ] **1.16 Schema + zod** (`src/review`). Schema v0 with `superRefine` (COMMIT needs `fixCode`, GUIDE needs `fixSteps`). Invalid comments dropped and counted.
-- [ ] **1.17 Line mapping.** Check `line` is a `+` line and text matches `quote` (trimmed). Mismatch: search hunk for quote, fix line. Not found: move to summary notes. Multi-line: `startLine` and `line` both `+` lines in one hunk, else COMMIT becomes GUIDE.
+- [x] **1.15 `ReviewProvider` + Gemini provider** (`src/providers`). `@google/genai`, structured JSON output matching schema v0 with property ordering, model from config, key from `GEMINI_API_KEY` env, timeout, retry on 429/5xx (R4). Missing key = skip message, exit 0.
+- [x] **1.16 Schema + zod** (`src/review`). Schema v0 with `superRefine` (COMMIT needs `fixCode`, GUIDE needs `fixSteps`). Invalid comments dropped and counted.
+- [x] **1.17 Line mapping.** Check `line` is a `+` line and text matches `quote` (trimmed). Mismatch: search hunk for quote, fix line. Not found: move to summary notes. Multi-line: `startLine` and `line` both `+` lines in one hunk, else COMMIT becomes GUIDE.
 
 ### CLI
-- [ ] **1.18 CLI** (`src/cli`). `sameeksha review --base <ref> --head <ref> [--json] [--config <path>]`. Pretty output grouped by file with severity icons; `--json` prints the validated `ReviewResult`. Exit 0 on AI failure (R1).
+- [x] **1.18 CLI** (`src/cli`). `sameeksha review --base <ref> --head <ref> [--json] [--config <path>]`. Pretty output grouped by file with severity icons; `--json` prints the validated `ReviewResult`. Exit 0 on AI failure (R1).
 - [ ] **1.19 Try it on real repos.** Run against 3+ real diffs (e.g. linkedin-writer PR branches). Record results in `TESTING.md`.
 
 ## Deliverables
@@ -71,6 +71,6 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 - [ ] CLI runs end to end on at least 3 real diffs.
 - [ ] 100% of printed comments are on real `+` lines (after line mapping).
 - [ ] 100% valid JSON after zod on 10 consecutive runs.
-- [ ] A missing key, a 429, and an invalid model response all exit 0 with a clear message.
-- [ ] Tests exist for S1, S2, S3, S4, S5, S9 (the rules that apply to this phase).
+- [x] A missing key, a 429, and an invalid model response all exit 0 with a clear message.
+- [x] Tests exist for S1, S2, S3, S4, S5, S9 (the rules that apply to this phase).
 - [ ] Harsh has run the CLI himself and confirmed.

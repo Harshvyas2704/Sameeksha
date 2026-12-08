@@ -27,6 +27,17 @@
 | [templates/](templates/)               | Files to copy into a repo that uses Sameeksha  |
 | [evals/](evals/)                       | Quality test set                               |
 
+## Try it locally (Phase 1)
+
+```bash
+npm install
+export GEMINI_API_KEY=...        # your own key; without it the review is skipped
+npm run review -- --base main --head HEAD          # pretty output
+npm run review -- --base main --head HEAD --json   # full report as JSON
+```
+
+Check out the head branch first: context is read from the working tree. Rules and config are read from `--base`. Exit code is 0 even when the AI fails; 1 means invalid config or rules, or a bad ref.
+
 ## Using it (once released)
 
 1. Add a `GEMINI_API_KEY` secret to the repo or org.

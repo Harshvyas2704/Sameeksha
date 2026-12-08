@@ -17,6 +17,30 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-08 · Task 1.18: CLI
+- **PR:** (branch `feature/gemini-provider-cli`, together with 1.15 to 1.17)
+- **Added:** src/review/run.ts (`runReview`, `PR_TOO_LARGE_SUMMARY`), src/cli/args.ts (`parseCliArgs`, `USAGE`), src/cli/print.ts (`formatReport`), tests/review/run.test.ts, tests/review/fakeProvider.ts
+- **Changed:** src/cli/index.ts (real `runCli(argv, deps)`, async), src/cli/main.ts (top-level await), src/git/show.ts (`findRepoRoot`), src/types.ts (`ReviewReport`, `ReviewStatus`), package.json (`review` script; build banner), README.md (Try it locally), tests/cli/index.test.ts (rewritten)
+- **Notes:** `npm run review -- --base main --head HEAD [--json]`. The Action (Phase 3) can call `runReview` directly and post the `ReviewReport`. `dist/index.js` is ~17 MB because ts-morph bundles TypeScript.
+
+### 2026-12-08 · Task 1.17: Line mapping
+- **PR:** (branch `feature/gemini-provider-cli`)
+- **Added:** src/review/lineMap.ts (`mapCommentLines`, `normalizeQuote`), tests/review/lineMap.test.ts
+- **Notes:** Returns `{ inline, notes, stats }`. Notes go into the summary's collapsed section (Phase 3 rendering).
+
+### 2026-12-08 · Task 1.16: Schema + zod
+- **PR:** (branch `feature/gemini-provider-cli`)
+- **Added:** src/review/schema.ts (`CommentSchema`, `validateReview`, `REVIEW_JSON_SCHEMA`), src/review/index.ts, tests/review/schema.test.ts
+- **Changed:** src/types.ts (`FIX_TYPES`, `Comment`, `ReviewResult`), src/config/defaults.ts (`REVIEW_LIMITS`)
+- **Removed:** src/review/.gitkeep
+
+### 2026-12-08 · Task 1.15: `ReviewProvider` + Gemini provider
+- **PR:** (branch `feature/gemini-provider-cli`)
+- **Added:** src/providers/errors.ts (`ProviderError`, `skipReason`), src/providers/gemini.ts (`GeminiProvider`, `createGeminiProvider`, `API_KEY_ENV`), src/providers/index.ts, tests/providers/gemini.test.ts
+- **Changed:** src/types.ts (`ReviewProvider`, `ProviderReview`), src/config/defaults.ts (`AI_LIMITS`), package.json (@google/genai ^3)
+- **Removed:** src/providers/.gitkeep
+- **Notes:** Only src/providers/gemini.ts imports the SDK (A1). Phase 3 must call `core.setSecret` on the key (S6) in the Action entry.
+
 ### 2026-12-08 · Task 1.14: Prompt builder
 - **PR:** (branch `feature/prompt-builder`)
 - **Added:** src/prompt/nonce.ts (`pickNonce`, `randomNonce`, `NonceError`), src/prompt/instructions.ts (`buildSystemPrompt`), src/prompt/render.ts (`renderBatchFile`, `untrustedText`), src/prompt/build.ts (`buildPrompt(input, nonceSource?)`), src/prompt/index.ts, tests/prompt/prompt.test.ts, tests/prompt/__snapshots__/{system,user}.txt
