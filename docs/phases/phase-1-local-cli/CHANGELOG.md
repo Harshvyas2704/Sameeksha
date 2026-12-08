@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-06 · Task 1.12: Diagnostics
+- **PR:** (branch `feature/diagnostics`)
+- **Added:** src/context/diagnostics.ts (`attachDiagnostics(reviewProject, contexts)`, pure `selectDiagnostics`, `MISSING_DEPENDENCY_CODES`), tests/context/diagnostics.test.ts
+- **Changed:** src/types.ts (`TypeDiagnostic`, `FileContext.diagnostics`), src/context/build.ts, src/context/format.ts (`formatDiagnostic` → `file:line message`), src/config/defaults.ts (`maxDiagnosticsPerFile`, `maxDiagnosticMessageChars`), src/context/index.ts, tests/context/signatures.test.ts (fixture field)
+- **Notes:** Pipeline: `buildContexts` → `attachSignatures` → `attachDiagnostics`. Diagnostics never go to logs, only into the prompt (1.14) via `formatDiagnostic`. The prompt should say dependencies are not installed, so the model ignores leftover errors caused by that (e.g. 2304 on RN globals).
+
 ### 2026-12-06 · Task 1.11: Signatures via `SymbolResolver`
 - **PR:** (branch `feature/signatures`)
 - **Added:** src/context/tsMorphResolver.ts (`TsMorphResolver`), src/context/signatures.ts (`findCallSites`, `attachSignatures({ resolver, contexts, changedFiles })`), tests/context/signatures.test.ts

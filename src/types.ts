@@ -160,6 +160,19 @@ export interface FileContext {
   astMatchesHead: boolean;
   /** Signatures of functions called on `+` lines (D3), filled by attachSignatures. */
   signatures: Signature[];
+  /** Compiler errors in this file (D3), filled by attachDiagnostics. */
+  diagnostics: TypeDiagnostic[];
+}
+
+/** One TypeScript compiler error in a changed file. */
+export interface TypeDiagnostic {
+  /** Repo-relative path. */
+  file: string;
+  line: number;
+  /** TypeScript error code, e.g. 2322. */
+  code: number;
+  /** First line of the compiler message, shortened. */
+  message: string;
 }
 
 /** The signature of a called function, cut before its body (D3: one level out only). */

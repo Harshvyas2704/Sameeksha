@@ -198,6 +198,10 @@ export const CONTEXT_LIMITS = {
   windowLines: 30,
   /** Called-function signatures sent per changed file, in order of first call. */
   maxSignaturesPerFile: 20,
+  /** Compiler errors sent per changed file, errors on `+` lines first. */
+  maxDiagnosticsPerFile: 10,
+  /** A compiler message is cut to this many characters. */
+  maxDiagnosticMessageChars: 300,
 } as const;
 
 /** Internal limits that are not user-configurable. */
