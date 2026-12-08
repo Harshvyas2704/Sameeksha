@@ -20,6 +20,27 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-46 · Prompt = system (instructions + rules) and user (code in boundaries)
+- **Date:** 2026-12-08
+- **Task:** 1.14
+- **Decision:** `buildPrompt` returns `{ system, user, nonce }`. The system message holds Sameeksha's instructions (D4 prompt rules, D8 injection handling, field rules for `line`/`quote`/`startLine`, severity caps, fix types, "dependencies are not installed") and the selected rules with layer and default severity. The user message holds a short header (batch n of m, detected layers) and one boundary per file. Everything taken from the PR (code lines, removed lines, block names, imports, signatures, compiler messages, the path) is inside the boundary. Rules come from the base branch and stay outside.
+- **Reason:** The model gets one trusted channel (system) and one data channel (user). Signatures and compiler messages quote PR code, so they need the boundary too.
+- **Alternatives considered:** Everything in one message (instructions and data mixed).
+
+### P1-47 · Nonce: 12 hex chars from `crypto.randomBytes`, checked against all PR text
+- **Date:** 2026-12-08
+- **Task:** 1.14
+- **Decision:** A new nonce per prompt (6 random bytes, hex). If it appears (case-insensitive) anywhere in the text that goes inside a boundary, pick another. After 10 collisions, throw `NonceError` (a bug, R2). Tests pass a fixed `NonceSource` as a second argument. Production code never passes one.
+- **Reason:** S4 / D8. Checking every untrusted string (including the path) means code can never write a matching end marker.
+- **Alternatives considered:** A module-level override for tests (easy to leave on by mistake).
+
+### P1-48 · Boundary attributes are JSON-quoted; removed lines sit where a diff shows them
+- **Date:** 2026-12-08
+- **Task:** 1.14
+- **Decision:** The opening line is `<<CODE_<nonce> file="<JSON-quoted path>" status=<status> [part=i/n]>>`. Inside: `### Lines a-b (in <block names>)` or `### Whole file`, labeled lines with each hunk's removed lines placed before its first `+` line (after the anchor line for a pure deletion, before line 1 at the top of the file), then `### Imports`, `### Called functions`, `### Type errors` when present.
+- **Reason:** A path can contain quotes, `>>` or newlines; JSON quoting keeps it on one line. Placing removed lines inline reads like a normal diff and matches the batch estimate (P1-42), with no duplicate `+` lines.
+- **Alternatives considered:** A separate diff section per hunk (repeats every `+` line).
+
 ### P1-42 · What the token estimate counts
 - **Date:** 2026-12-08
 - **Task:** 1.13

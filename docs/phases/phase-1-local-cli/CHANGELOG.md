@@ -17,6 +17,13 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-08 · Task 1.14: Prompt builder
+- **PR:** (branch `feature/prompt-builder`)
+- **Added:** src/prompt/nonce.ts (`pickNonce`, `randomNonce`, `NonceError`), src/prompt/instructions.ts (`buildSystemPrompt`), src/prompt/render.ts (`renderBatchFile`, `untrustedText`), src/prompt/build.ts (`buildPrompt(input, nonceSource?)`), src/prompt/index.ts, tests/prompt/prompt.test.ts, tests/prompt/__snapshots__/{system,user}.txt
+- **Changed:** src/types.ts (`Prompt`)
+- **Removed:** src/prompt/.gitkeep
+- **Notes:** One `buildPrompt` call per batch. The provider (1.15) sends `system` as the system instruction and `user` as the content; neither is ever logged (S1). The instruction text is in `src/prompt/instructions.ts`; any change to it must update the snapshot and, from Phase 2 on, run `npm run eval` (T4). Summary-only mode (more than 5 batches) is not built here: 1.18 decides what to send.
+
 ### 2026-12-08 · Task 1.13: Batching
 - **PR:** (branch `feature/batching`)
 - **Added:** src/batch/estimate.ts (`charsToTokens`, `estimateFileTokens`), src/batch/split.ts (`splitFileContext`), src/batch/pack.ts (`planBatches`), src/batch/index.ts (`batchContexts` with a log line), src/context/links.ts (`attachLinks`), tests/batch/{helpers,estimate.test,pack.test}.ts, tests/context/links.test.ts
