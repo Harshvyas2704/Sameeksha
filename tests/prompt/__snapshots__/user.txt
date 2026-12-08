@@ -1,0 +1,27 @@
+Review this pull request change (batch 1 of 2).
+Layers it touches: SECURITY, NAVIGATION, GENERAL.
+
+<<CODE_test0nonce00 file="src/auth/logout.ts" status=modified part=1/2>>
+### Lines 39-43 (in logout)
+L39   export async function logout(navigation: Nav): Promise<void> {
+L40     track();
+    -   await AsyncStorage.removeItem("user");
+L41 +   await AsyncStorage.removeItem("token");
+L42     return;
+L43   }
+
+### Imports
+L1   import AsyncStorage from "@react-native-async-storage/async-storage";
+
+### Called functions (signatures only, not changed in this PR)
+src/analytics.ts: export function track(): void
+
+### Type errors
+src/auth/logout.ts:42 Type 'void' is not assignable to type 'number'.
+<<END_CODE_test0nonce00>>
+
+<<CODE_test0nonce00 file="src/util.ts" status=added>>
+### Whole file
+L1 + export const one = 1;
+L2 + export const two = 2;
+<<END_CODE_test0nonce00>>

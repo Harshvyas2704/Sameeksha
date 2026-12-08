@@ -36,7 +36,7 @@
 | S1 no content in logs | tests/log/index.test.ts | ✅ |
 | S2 no execution | tests/context/project.test.ts | ✅ |
 | S3 rules/config from base | tests/config/load.test.ts, tests/rules/load.test.ts | ✅ |
-| S4 nonce boundaries | | ⏳ |
+| S4 nonce boundaries | tests/prompt/prompt.test.ts | ✅ |
 | S5 no `.env` reads | tests/filter/envNoRead.test.ts | ✅ |
 | S6 key in header | | ⏳ |
 | S9 debug only internal | tests/config/load.test.ts | ✅ |
@@ -60,6 +60,7 @@ Add a row per task as tests are written.
 | 2026-12-06 | 1.11 | tests/context/signatures.test.ts (13): `findCallSites` columns, keywords skipped, no tail match; temp repo: unchanged callee through barrel `index.ts` → signature cut before body; arrow functions end with `=>`; aliased import deduplicated; class method and interface method; skipped: changed in PR, node_modules `.d.ts`, outside repo via tsconfig `paths`, unknown; order of first call; same file: callee outside snippets sent, inside not; `astMatchesHead: false` → resolver never called; resolver null for bad position / whitespace / non-code; cap of 20 per file | ✅ 273/273 pass, lint passes | |
 | 2026-12-06 | 1.12 | tests/context/diagnostics.test.ts (10): temp repo `.tsx` without node_modules: real error reported with file/line/code/message; 2307/2882/2875/7026/2591/2593/2688 dropped; unchanged (imported) file's error never reported; JS without checkJs has none; text not matching head → none; `file:line message` format. `selectDiagnostics`: outside snippets dropped; `+` lines first; repeats and dependency codes removed; cap of 10 | ✅ 283/283 pass, lint passes | |
 | 2026-12-08 | 1.13 | tests/batch/estimate.test.ts (4): rounding up; grows with lines; imports / signatures / diagnostics / removed lines counted; 1,000 × 60-char lines ≈ 17k tokens. tests/batch/pack.test.ts (10): 44k tokens → 2 batches under 26k; linked files kept together (where first-fit alone would separate them); links in either direction and chained; group over budget packed per file; oversized file split by hunk into numbered parts, each within budget, signatures kept, diagnostics and hunks follow their lines; one 3,000-line snippet cut into contiguous runs with no line lost; a fitting file is not split; 6 batches with max 5 → summaryOnly, 5 → not; diff order and determinism; no files. tests/context/links.test.ts (2, temp repo): links through tsconfig alias and barrel, unchanged imports ignored | ✅ 299/299 pass, lint passes | |
+| 2026-12-08 | 1.14 | tests/prompt/prompt.test.ts (13): file snapshots of system and user messages with a fixed test nonce; rules with default severity in system; diagnostics / signatures / imports / removed lines inside the boundary; rules never in user; no-rules message; S4: new random 12-hex nonce per prompt, regenerated when it appears in content (any case), fake closing boundary in code forces a new nonce, paths checked too, NonceError after repeated collisions; JSON-quoted path cannot break the boundary line; pure deletion placement (anchor, top of file) | ✅ 312/312 pass, lint passes | Covers S4 |
 
 ## Manual runs (task 1.19)
 

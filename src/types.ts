@@ -222,3 +222,15 @@ export interface BatchPlan {
   /** D3: more than `maxBatches` batches. Only a summary is produced, no line comments. */
   summaryOnly: boolean;
 }
+
+// --- Prompt (src/prompt) ---
+
+/** One model request. Never logged (S1). */
+export interface Prompt {
+  /** Instructions and repository rules: Sameeksha's own text and the base branch's rules. */
+  system: string;
+  /** The PR's code, every file inside nonce boundaries (S4, D8). */
+  user: string;
+  /** The boundary nonce of this prompt. */
+  nonce: string;
+}
