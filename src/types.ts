@@ -234,3 +234,86 @@ export interface Prompt {
   /** The boundary nonce of this prompt. */
   nonce: string;
 }
+
+// --- Review output (src/review, D4 schema v0) ---
+
+export const FIX_TYPES = ["COMMIT", "GUIDE", "NONE"] as const;
+export type FixType = (typeof FIX_TYPES)[number];
+
+/** One review comment, as the model returns it after zod validation (D4). */
+export interface Comment {
+  path: string;
+  /** The exact text of the `+` line, used to verify `line` (D3). */
+  quote: string;
+  line: number;
+  /** First line of a multi-line COMMIT fix. */
+  startLine?: number;
+  severity: Severity;
+  layer: Layer;
+  ruleId: string | null;
+  title: string;
+  body: string;
+  fixType: FixType;
+  fixCode?: string;
+  fixSteps?: string[];
+}
+
+export interface ReviewResult {
+  schemaVersion: 0;
+  summary: string;
+  comments: Comment[];
+}
+
+/** What a provider hands back: the validated result plus counts for logs. */
+export interface ProviderReview {
+  result: ReviewResult;
+  /** Comments that failed validation and were dropped (R3). */
+  droppedComments: number;
+  inputTokens: number | null;
+  outputTokens: number | null;
+}
+
+/** D1 / SPEC §6: the only door to an AI model. Implementations live in src/providers. */
+export interface ReviewProvider {
+  readonly name: string;
+  review(prompt: Prompt): Promise<ProviderReview>;
+}
+
+// --- Review report (src/review/run.ts) ---
+
+export type ReviewStatus =
+  | "reviewed" // every batch was reviewed (or there was nothing to review)
+  | "partial" // the AI failed after some batches; their comments are kept (R1)
+  | "skipped"; // no AI review: missing key, AI failure on the first batch, or PR too large
+
+/** Everything one run produced. The CLI prints it; the Action (Phase 3) will post it. */
+export interface ReviewReport {
+  schemaVersion: 0;
+  status: ReviewStatus;
+  /** Why the AI review did not run or stopped, e.g. "GEMINI_API_KEY is not set". */
+  skipReason: string | null;
+  /** Machine-readable form of skipReason, e.g. "AI_NO_KEY" or "PR_TOO_LARGE". */
+  skipCode: string | null;
+  baseSha: string;
+  headSha: string;
+  summary: string;
+  /** Comments on verified `+` lines. */
+  comments: Comment[];
+  /** Comments whose line could not be verified (D3: shown in the summary). */
+  notes: Comment[];
+  /** Findings made by code, not the model (e.g. committed `.env` files). */
+  findings: FileFinding[];
+  skippedFiles: SkippedFile[];
+  layers: Layer[];
+  stats: {
+    changedFiles: number;
+    reviewedFiles: number;
+    rulesSent: number;
+    batches: number;
+    batchesReviewed: number;
+    estimatedTokens: number;
+    droppedComments: number;
+    /** False when the working tree is not at head: context was reduced (P1-31). */
+    headCheckedOut: boolean;
+  };
+}

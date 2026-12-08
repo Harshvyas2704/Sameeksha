@@ -212,6 +212,30 @@ export const BATCH_ESTIMATE = {
   fileHeaderChars: 120,
 } as const;
 
+/** Size limits on model output (D4). Anything larger is invalid and dropped (R3). */
+export const REVIEW_LIMITS = {
+  maxComments: 100,
+  maxSummaryChars: 2_000,
+  maxPathChars: 500,
+  maxQuoteChars: 1_000,
+  maxTitleChars: 200,
+  maxBodyChars: 4_000,
+  maxFixCodeChars: 4_000,
+  maxFixSteps: 20,
+  maxFixStepChars: 500,
+  maxRuleIdChars: 20,
+} as const;
+
+/** Gemini calls (R4). */
+export const AI_LIMITS = {
+  /** One request, including the model's thinking time. */
+  timeoutMs: 120_000,
+  /** Retries after the first attempt, only on 429 / 5xx. */
+  maxRetries: 2,
+  /** Backoff before retry n is baseDelayMs × 2^(n-1). */
+  baseDelayMs: 2_000,
+} as const;
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;
