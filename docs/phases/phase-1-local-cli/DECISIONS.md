@@ -20,6 +20,20 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 
 <!-- decisions below -->
 
+### P1-40 · Which compiler errors count as "missing dependency"
+- **Date:** 2026-12-06
+- **Task:** 1.12
+- **Decision:** Besides "Cannot find module" (2307, 2792), these are dropped because they only mean dependencies or their types are not installed: 2882 (side-effect import), 7016 (no declaration file), 2875 and 7026 (JSX runtime / JSX types missing), 2580 / 2591 (Node types), 2582 / 2593 (test runner types), 2688 (type definition file). 2304 "Cannot find name" is kept. Checked on a React Native-style `.tsx` file with no `node_modules`.
+- **Reason:** D3 filters "Cannot find module" because dependencies are never installed (S2). Without node_modules, every JSX tag and every `process`/`describe` also produces an error, which would bury the real ones. 2304 is also what a real typo gives, so it stays even though RN globals like `__DEV__` trigger it.
+- **Alternatives considered:** Filtering only 2307 (a React file gets one 7026 per JSX tag); also filtering 2304 (hides real typos).
+
+### P1-41 · Only errors the model can see, `+` lines first, capped
+- **Date:** 2026-12-06
+- **Task:** 1.12
+- **Decision:** Keep only errors located in the changed file itself and on a line inside its snippets. Remove repeats, sort errors on `+` lines first, then by line, and keep at most `CONTEXT_LIMITS.maxDiagnosticsPerFile` (10). Messages are the top line of the chain, whitespace collapsed, cut to 300 characters. Global and tsconfig errors (no file or line) are dropped. Files whose text does not match head get none.
+- **Reason:** An error on a line the model cannot see cannot be explained or fixed in a comment. Errors on `+` lines are the ones this PR most likely caused.
+- **Alternatives considered:** Every error in the file (pre-existing errors in a big file flood the prompt); `+` lines only (misses an error the change causes in a nearby unchanged line).
+
 ### P1-37 · Call sites are found in core, resolved through `SymbolResolver.resolve(file, line, column)`
 - **Date:** 2026-12-06
 - **Task:** 1.11

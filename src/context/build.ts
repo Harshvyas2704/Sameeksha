@@ -40,6 +40,7 @@ export function buildFileContext(
       snippets: lineCount === 0 ? [] : [{ ...whole, lines: linesOf(whole) }],
       astMatchesHead: sourceFile !== null,
       signatures: [],
+      diagnostics: [],
     };
   }
 
@@ -61,6 +62,7 @@ export function buildFileContext(
     snippets,
     astMatchesHead: sourceFile !== null,
     signatures: [],
+    diagnostics: [],
   };
 }
 
