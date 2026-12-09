@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REVIEW_LIMITS } from "../../src/config/defaults.js";
-import { REVIEW_JSON_SCHEMA, validateReview } from "../../src/review/schema.js";
+import { REVIEW_JSON_SCHEMA, stripStepPrefix, validateReview } from "../../src/review/schema.js";
 
 const valid = {
   path: "src/a.ts",
@@ -22,12 +22,14 @@ describe("validateReview (D4 schema v0, R3)", () => {
       ok: true,
       result: { schemaVersion: 0, summary: "Adds save.", comments: [valid] },
       droppedComments: 0,
+      dropReasons: {},
     });
   });
 
   it("COMMIT without fixCode is dropped; with it, kept", () => {
     expect(run({ ...valid, fixType: "COMMIT" })).toMatchObject({
       droppedComments: 1,
+      dropReasons: { commitWithoutFix: 1 },
       result: { comments: [] },
     });
     expect(
@@ -39,7 +41,10 @@ describe("validateReview (D4 schema v0, R3)", () => {
 
   it("GUIDE without steps (or with an empty list) is dropped", () => {
     expect(run({ ...valid, fixType: "GUIDE" })).toMatchObject({ droppedComments: 1 });
-    expect(run({ ...valid, fixType: "GUIDE", fixSteps: [] })).toMatchObject({ droppedComments: 1 });
+    expect(run({ ...valid, fixType: "GUIDE", fixSteps: [] })).toMatchObject({
+      droppedComments: 1,
+      dropReasons: { guideWithoutSteps: 1 },
+    });
     expect(run({ ...valid, fixType: "GUIDE", fixSteps: ["Wrap in try/catch."] })).toMatchObject({
       droppedComments: 0,
     });
@@ -52,7 +57,11 @@ describe("validateReview (D4 schema v0, R3)", () => {
       { ...valid, fixType: "PATCH" },
       valid,
     );
-    expect(result).toMatchObject({ droppedComments: 3, result: { comments: [valid] } });
+    expect(result).toMatchObject({
+      droppedComments: 3,
+      dropReasons: { badSeverity: 1, badLayer: 1, badFixType: 1 },
+      result: { comments: [valid] },
+    });
   });
 
   it("bad numbers, empty text, overlong text and missing fields are dropped", () => {
@@ -69,6 +78,15 @@ describe("validateReview (D4 schema v0, R3)", () => {
       "not an object",
     );
     expect(result).toMatchObject({ droppedComments: 8, result: { comments: [] } });
+    // Each drop is counted under the rule it broke; the counts add up to droppedComments.
+    expect(result.ok && result.dropReasons).toEqual({
+      badLine: 2,
+      startAfterLine: 1,
+      badTitle: 2,
+      badBody: 1,
+      badRuleId: 1,
+      notObject: 1,
+    });
   });
 
   it("ruleId may be null; optional fields left out are not added", () => {
@@ -79,7 +97,34 @@ describe("validateReview (D4 schema v0, R3)", () => {
 
   it("comments past the limit are dropped", () => {
     const many = Array.from({ length: REVIEW_LIMITS.maxComments + 5 }, () => valid);
-    expect(run(...many)).toMatchObject({ droppedComments: 5 });
+    expect(run(...many)).toMatchObject({ droppedComments: 5, dropReasons: { overLimit: 5 } });
+  });
+
+  it("removes the model's own step numbering, so steps are not numbered twice", () => {
+    const result = run({
+      ...valid,
+      fixType: "GUIDE",
+      fixSteps: ["1. Change innerHTML", "2) Escape it", "Step 3: Test it", "- Ship it", "Plain"],
+    });
+    expect(result.ok && result.result.comments[0]?.fixSteps).toEqual([
+      "Change innerHTML",
+      "Escape it",
+      "Test it",
+      "Ship it",
+      "Plain",
+    ]);
+    // A step that is only a number is empty after stripping, so the comment is dropped.
+    expect(run({ ...valid, fixType: "GUIDE", fixSteps: ["1."] })).toMatchObject({
+      droppedComments: 1,
+    });
+  });
+
+  it("stripStepPrefix removes one leading marker and nothing else", () => {
+    expect(stripStepPrefix("1. 1. Change it")).toBe("1. Change it");
+    expect(stripStepPrefix("10. Rename")).toBe("Rename");
+    expect(stripStepPrefix("3.5 seconds is too long")).toBe("3.5 seconds is too long");
+    expect(stripStepPrefix("2024 release")).toBe("2024 release");
+    expect(stripStepPrefix("-1 is not a bullet")).toBe("-1 is not a bullet");
   });
 
   it("an invalid envelope fails the whole response", () => {

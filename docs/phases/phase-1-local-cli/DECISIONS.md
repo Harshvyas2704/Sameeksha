@@ -76,6 +76,13 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Reason:** On 2026-12-09 `gemini-flash-latest` answered 504/503 on all 3 attempts while `gemini-2.5-flash` answered at once, and the only way to change the model was a commit to the reviewed repo's base branch. D1 keeps the model as configuration; a flag is one more way to set it. A run waited ~6 minutes with no output, so the log line shows it is still working (numbers only, S1).
 - **Alternatives considered:** A `SAMEEKSHA_MODEL` environment variable (less visible in a command); changing the default model (D1, and the alias may recover).
 
+### P1-57 · Dropped comments are logged by reason; model step numbers are stripped
+- **Date:** 2026-12-09
+- **Task:** 1.19 (found in the real runs)
+- **Decision:** `validateReview` also returns `dropReasons`, a count per reason from a fixed list (`DROP_REASONS`: `commitWithoutFix`, `guideWithoutSteps`, `startAfterLine`, `bad<Field>` for each schema field, `notObject`, `overLimit`, `other`). The first zod issue decides the reason. The provider logs `WARN ai.comments_dropped code=AI_COMMENTS_DROPPED <reason>=<n>` when anything was dropped. In `fixSteps`, one leading `1.`, `1)`, `Step 1:` or bullet is removed before validation; a step that is empty afterwards fails as before.
+- **Reason:** In a real run Gemini wrote 3 comments and 1 was dropped, with no way to tell which rule it broke. Reason keys come from our schema, not from the model, so the log stays numbers-only (S1). The model numbered its own steps and the CLI printed "1. 1. …"; GitHub rendering (Phase 3) would have done the same. Stripping one marker is a format fix, not a guess about content (R3 still drops invalid comments).
+- **Alternatives considered:** Logging zod messages (can quote model output, S1); telling the model not to number steps (changes the approved prompt, and models do not always obey); stripping in each renderer (two places to keep in step).
+
 ### P1-46 · Prompt = system (instructions + rules) and user (code in boundaries)
 - **Date:** 2026-12-08
 - **Task:** 1.14
