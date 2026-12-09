@@ -78,6 +78,11 @@ export class GeminiProvider implements ReviewProvider {
     if (!validated.ok)
       throw new ProviderError("AI_BAD_JSON", "Model response does not match the schema");
 
+    if (validated.droppedComments > 0) {
+      // Which schema rule each dropped comment broke, as counts (S1: no model text).
+      log.warn("ai.comments_dropped", validated.dropReasons, "AI_COMMENTS_DROPPED");
+    }
+
     const usage = response.usageMetadata;
     const review: ProviderReview = {
       result: validated.result,

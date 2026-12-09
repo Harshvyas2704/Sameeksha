@@ -145,6 +145,8 @@ describe("GeminiProvider.review", () => {
     await provider(client).instance.review(prompt);
     const logs = stderr.join("");
     expect(logs).toContain("ai.review");
+    // okBody's second comment has no quote: logged as a reason count, never as its text.
+    expect(logs).toContain("WARN ai.comments_dropped code=AI_COMMENTS_DROPPED badQuote=1");
     for (const secret of ["SYSTEM_TEXT_MARKER", "USER_CODE_MARKER", "Unawaited", "save()"]) {
       expect(logs).not.toContain(secret);
     }

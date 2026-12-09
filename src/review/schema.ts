@@ -6,6 +6,22 @@ import { FIX_TYPES, LAYERS, SEVERITIES, type Comment, type ReviewResult } from "
 
 const positiveLine = z.number().int().positive();
 
+/**
+ * Models often number their own steps ("1. Change …"), and every renderer numbers them
+ * again ("1. 1. Change …"). One leading "1.", "1)", "Step 1:" or bullet is removed.
+ */
+const STEP_PREFIX = /^(?:step\s*)?\d+\s*[.):](?:\s+|$)|^[-*•](?:\s+|$)/i;
+
+export function stripStepPrefix(step: string): string {
+  return step.replace(STEP_PREFIX, "").trim();
+}
+
+const fixStep = z
+  .string()
+  .trim()
+  .transform(stripStepPrefix)
+  .pipe(z.string().min(1).max(L.maxFixStepChars));
+
 export const CommentSchema = z
   .object({
     path: z.string().min(1).max(L.maxPathChars),
@@ -19,10 +35,7 @@ export const CommentSchema = z
     body: z.string().trim().min(1).max(L.maxBodyChars),
     fixType: z.enum(FIX_TYPES),
     fixCode: z.string().max(L.maxFixCodeChars).optional(),
-    fixSteps: z
-      .array(z.string().trim().min(1).max(L.maxFixStepChars))
-      .max(L.maxFixSteps)
-      .optional(),
+    fixSteps: z.array(fixStep).max(L.maxFixSteps).optional(),
   })
   .superRefine((comment, ctx) => {
     if (comment.fixType === "COMMIT" && !comment.fixCode) {
@@ -42,8 +55,41 @@ const EnvelopeSchema = z.object({
   comments: z.array(z.unknown()),
 });
 
+/**
+ * Why a comment was dropped. Keys are fixed names from our schema, never model text,
+ * so they can go into a log line as numeric fields (S1).
+ */
+export const DROP_REASONS = [
+  "notObject",
+  "overLimit",
+  "commitWithoutFix",
+  "guideWithoutSteps",
+  "startAfterLine",
+  "badPath",
+  "badQuote",
+  "badLine",
+  "badStartLine",
+  "badSeverity",
+  "badLayer",
+  "badRuleId",
+  "badTitle",
+  "badBody",
+  "badFixType",
+  "badFixCode",
+  "badFixSteps",
+  "other",
+] as const;
+export type DropReason = (typeof DROP_REASONS)[number];
+
 export type ValidationResult =
-  { ok: true; result: ReviewResult; droppedComments: number } | { ok: false };
+  | {
+      ok: true;
+      result: ReviewResult;
+      droppedComments: number;
+      /** Count per reason, only reasons that occurred. Sums to droppedComments. */
+      dropReasons: Partial<Record<DropReason, number>>;
+    }
+  | { ok: false };
 
 /**
  * Validates parsed model output (R3). An invalid envelope fails the whole response.
@@ -55,20 +101,59 @@ export function validateReview(raw: unknown): ValidationResult {
   if (!envelope.success) return { ok: false };
 
   const comments: Comment[] = [];
+  const dropReasons: Partial<Record<DropReason, number>> = {};
   let dropped = 0;
   envelope.data.comments.forEach((candidate, index) => {
-    const parsed = index < L.maxComments ? CommentSchema.safeParse(candidate) : null;
-    if (parsed?.success) {
-      comments.push(withoutEmptyOptionals(parsed.data));
+    let reason: DropReason;
+    if (index >= L.maxComments) {
+      reason = "overLimit";
     } else {
-      dropped++;
+      const parsed = CommentSchema.safeParse(candidate);
+      if (parsed.success) {
+        comments.push(withoutEmptyOptionals(parsed.data));
+        return;
+      }
+      reason = dropReason(candidate, parsed.error.issues);
     }
+    dropped++;
+    dropReasons[reason] = (dropReasons[reason] ?? 0) + 1;
   });
   return {
     ok: true,
     result: { schemaVersion: 0, summary: envelope.data.summary.trim(), comments },
     droppedComments: dropped,
+    dropReasons,
   };
+}
+
+const FIELD_REASONS: Readonly<Record<string, DropReason>> = {
+  path: "badPath",
+  quote: "badQuote",
+  line: "badLine",
+  startLine: "badStartLine",
+  severity: "badSeverity",
+  layer: "badLayer",
+  ruleId: "badRuleId",
+  title: "badTitle",
+  body: "badBody",
+  fixType: "badFixType",
+  fixCode: "badFixCode",
+  fixSteps: "badFixSteps",
+};
+
+/** The first problem decides the reason. Only our own field names are looked at. */
+function dropReason(candidate: unknown, issues: readonly z.core.$ZodIssue[]): DropReason {
+  if (typeof candidate !== "object" || candidate === null || Array.isArray(candidate)) {
+    return "notObject";
+  }
+  const issue = issues[0];
+  const field = issue?.path[0];
+  if (issue?.code === "custom") {
+    if (field === "fixCode") return "commitWithoutFix";
+    if (field === "fixSteps") return "guideWithoutSteps";
+    if (field === "startLine") return "startAfterLine";
+  }
+  return (typeof field === "string" ? FIELD_REASONS[field] : undefined) ?? "other";
 }
 
 /** Drops optional keys the model sent as undefined, so results compare and print cleanly. */

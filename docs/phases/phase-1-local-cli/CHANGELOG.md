@@ -17,6 +17,11 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-09 · Review output polish
+- **PR:** (branch `fix/review-output-polish`)
+- **Changed:** src/review/schema.ts (`DROP_REASONS`, `dropReasons` in `validateReview`, `stripStepPrefix` on `fixSteps`), src/review/index.ts (exports), src/providers/gemini.ts (`ai.comments_dropped` log), tests/review/schema.test.ts, tests/providers/gemini.test.ts
+- **Notes:** A run with dropped comments now prints e.g. `WARN ai.comments_dropped code=AI_COMMENTS_DROPPED commitWithoutFix=1`. Steps show once-numbered in the CLI.
+
 ### 2026-12-09 · CLI `--model` flag and waiting log
 - **PR:** (branch `feature/cli-model-flag`)
 - **Changed:** src/cli/args.ts (`--model`, usage), src/cli/index.ts (model override passed to `createProvider`), src/config/schema.ts (`ModelIdSchema` shared), src/config/index.ts (export), src/providers/gemini.ts (`ai.waiting` before each attempt), tests/cli/index.test.ts, tests/providers/gemini.test.ts, README.md
