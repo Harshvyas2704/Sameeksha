@@ -1,6 +1,7 @@
 export { ProviderError, skipReason, type ProviderErrorCode } from "./errors.js";
 export {
   API_KEY_ENV,
+  createGeminiClient,
   createGeminiProvider,
   GeminiProvider,
   type GeminiClient,

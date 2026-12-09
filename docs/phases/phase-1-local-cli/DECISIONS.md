@@ -62,6 +62,13 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Reason:** Matches the task and CLAUDE.md §8. A report superset keeps one JSON shape for the CLI and the Phase 3 Action.
 - **Alternatives considered:** A CLI library like commander (dependency for four flags); printing only `ReviewResult` (loses env findings and notes).
 
+### P1-55 · Gemini API version pinned to `v1beta`
+- **Date:** 2026-12-09
+- **Task:** 1.19 (found in the first real run)
+- **Decision:** The SDK client is created with `httpOptions.apiVersion: "v1beta"` (`GEMINI_API_VERSION` in `defaults.ts`). Client creation moved to `createGeminiClient(apiKey, fetch?)` so tests build the same client with a fake `fetch`.
+- **Reason:** `@google/genai` 3.8 calls `v1` by default, and `v1` does not serve the default model alias `gemini-flash-latest`: every review got a 404 (`AI_BAD_REQUEST`). The same call on `v1beta` works. A test asserts the request URL contains `/v1beta/` and fails if the version goes back to `v1`.
+- **Alternatives considered:** Changing the default model to a fixed version like `gemini-2.5-flash` (works on `v1`, but D1 wants the model to stay config, and a `-latest` alias in a user's config would still break).
+
 ### P1-46 · Prompt = system (instructions + rules) and user (code in boundaries)
 - **Date:** 2026-12-08
 - **Task:** 1.14

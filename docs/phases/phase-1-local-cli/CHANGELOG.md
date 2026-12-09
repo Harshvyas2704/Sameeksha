@@ -17,6 +17,11 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-09 · Fix: Gemini API version
+- **PR:** (branch `fix/gemini-api-version`)
+- **Changed:** src/config/defaults.ts (`GEMINI_API_VERSION = "v1beta"`), src/providers/gemini.ts (`createGeminiClient` sets `apiVersion`), src/providers/index.ts (export), tests/providers/gemini.test.ts (S6 tests use `createGeminiClient`; new v1beta URL test)
+- **Notes:** Found in the first real run (task 1.19): every review failed with a Gemini 404 because the SDK defaulted to `v1`. Rebuild (`npm run build`) before running `dist/index.js` again.
+
 ### 2026-12-08 · Task 1.18: CLI
 - **PR:** (branch `feature/gemini-provider-cli`, together with 1.15 to 1.17)
 - **Added:** src/review/run.ts (`runReview`, `PR_TOO_LARGE_SUMMARY`), src/cli/args.ts (`parseCliArgs`, `USAGE`), src/cli/print.ts (`formatReport`), tests/review/run.test.ts, tests/review/fakeProvider.ts
