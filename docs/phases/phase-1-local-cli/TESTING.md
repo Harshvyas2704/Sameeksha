@@ -71,6 +71,59 @@ Add a row per task as tests are written.
 
 ## Manual runs (task 1.19)
 
-| Date | Repo / branch | Files | Batches | Comments | All on + lines? | Notes |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+Repo: linkedin-writer (plain JS Chrome extension, no `tsconfig.json`, no `ai-rules.md`, no `.github/sameeksha.yml`). Base `master` at `70be25e`. Run by Harsh with his own key; outputs checked against `git diff master...<branch>`.
+
+### Runs
+
+| Date | Branch (head) | Model | Files | Batches | Comments | All on + lines? | Notes |
+|---|---|---|---|---|---|---|---|
+| 2026-12-08 | fix/loading-state (`f7931ed`) | gemini-flash-latest | 1 | 0/1 | 0 | n/a | ❌ Gemini 404 on every call. **Bug:** SDK 3.8 defaults to API `v1`, which does not serve `-latest` aliases. Fixed in #15 (P1-55). Exit 0 with "Gemini rejected the request" (R1) |
+| 2026-12-09 | all 3 branches | gemini-flash-latest | 1 each | 0/1 | 0 | n/a | 401: terminal held a revoked key. Exit 0 with "the Gemini API key was rejected" (R1) |
+| 2026-12-09 | feature/copy-button (`40290d1`) | gemini-flash-latest | 1 | 0/1 | 0 | n/a | 504, 503, 504 on the 3 attempts (~4 min, no output while waiting). Retries as R4; exit 0 "Gemini is unavailable". Led to `--model` and `ai.waiting` (#16, P1-56) |
+| 2026-12-09 | feature/copy-button (`40290d1`) | gemini-2.5-flash | 1 (20 hunks) | 1/1 | 0 | n/a | ✅ 1.6 s. Diff is a Prettier reflow plus `Copy` → `Copy Message`. Summary right about the reflow, missed the label rename. 0 comments is correct |
+| 2026-12-09 | chore/message-change (`3e3cf5a`) | gemini-2.5-flash | 1 | 1/1 | 0 | n/a | ✅ 4.2 s. One-line loading text change; summary exact |
+| 2026-12-09 | fix/loading-state (`f7931ed`) | gemini-2.5-flash | 1 | 1/1 | 0 | n/a | ⚠️ 10 s. Diff **adds** the typo `soo`; summary says it "fixes a typo", no comment |
+| 2026-12-09 | test/sameeksha-review (`a6c81e6`) | gemini-2.5-flash | 1 | 1/1 | 0 | n/a | ⚠️ 2.6 s. Diff fixes `soo` but adds `personlized`; missed again |
+| 2026-12-09 | test/sameeksha-review (`2937779`), planted issues with `// TEST` hints | gemini-2.5-flash | 1 (5 hunks) | 0/1 | 0 | n/a | 503 × 3, exit 0 "Gemini is unavailable" |
+| 2026-12-09 | same (`2937779`) | gemini-3.5-flash | 1 (5 hunks) | 1/1 | 4 | ✅ 4/4 (`corrected=0`) | ✅ 48 s. Found all 4 planted bugs: XSS L253 BLOCKER, `=` for `===` L228 BLOCKER, API key logged L81 WARNING, missing `await` L267 WARNING. 3 one-click suggestions. Missed the typo |
+| 2026-12-09 | same, hints removed (`0484953`) | gemini-3.5-flash | 1 | 1/1 | 2 (+1 dropped) | ✅ 2/2 | 28 s. Found XSS and `=`. Summary named all 4 issues but only 2 became comments; 1 comment failed the schema (reason unknown then). GUIDE steps printed "1. 1." Led to #17 (P1-57) |
+| 2026-12-09 | same (`0484953`), after #17 | gemini-3.5-flash | 1 | 1/1 | 3 | ✅ 3/3 (`corrected=0`) | ✅ Found XSS, `=`, API key. Missed `await` and the typo. Steps print once; summary matches the comments |
+
+### 10 consecutive runs (valid-JSON criterion)
+
+2026-12-09, `test/sameeksha-review` (`0484953`, hints removed), `gemini-3.5-flash`, `--json`.
+
+| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Status | reviewed | reviewed | reviewed | reviewed | reviewed | reviewed | reviewed | reviewed | reviewed | reviewed |
+| Comments kept | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 4 | 3 | 3 |
+| Dropped | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 |
+
+✅ 10/10 answers valid after zod. ⚠️ 8/10 runs dropped exactly one comment: when nothing is dropped there are 4 comments, so the model likely finds the 4th issue and the per-comment check rejects it. Checked with the `ai.comments_dropped` log over 13 more runs: 4 dropped a comment, every time `commitWithoutFix=1` (the model set `fixType: COMMIT` but sent no `fixCode`). Runs without a drop have 4 comments, so the dropped one is the missing-`await` finding. Dropping it follows D4 ("Drop: invalid schema").
+
+### What held up
+
+- **Pipeline end to end** on a real JS repo without a tsconfig: diff, skip list, layers, context (up to 20 hunks), batching, prompt, Gemini, zod, line mapping, printing.
+- **Line mapping:** every printed comment (9 across 3 runs) was on the exact `+` line, with no correction needed.
+- **R1 / R4 on real failures:** 404, 401, 503 and 504 all ended with exit 0 and a clear reason; 429/5xx retried twice with backoff, others not retried.
+- **Structured output:** 17 of 17 Gemini answers parsed and passed the envelope check, including 10 in a row.
+
+### Bugs found and fixed
+
+| Found in | Problem | Fix |
+|---|---|---|
+| First real run | Every call 404: SDK used API `v1` | #15, `apiVersion: "v1beta"` (P1-55) |
+| `gemini-flash-latest` overloaded | No way to switch model without a commit to the reviewed repo; long silent waits | #16, `--model` and `ai.waiting` (P1-56) |
+| Hint-free run | Dropped comment with no reason; steps numbered twice | #17, `ai.comments_dropped` reasons, step prefix stripped (P1-57) |
+
+### Quality gaps → Phase 2 eval cases
+
+These are model-quality issues, not pipeline bugs. Each becomes an eval case in Phase 2.
+
+1. **Typos in user-facing strings are missed** (3 of 3: `soo` twice, `personlized`). Expected: a NIT with a COMMIT fix.
+2. **Summary contradicts the diff:** "fixes a typo" for a diff that adds one.
+3. **Missing `await` on a promise** is found, but about half the time the model marks it `COMMIT` without `fixCode` and the comment is dropped (D4). Candidate fix: describe `fixCode` as "required when fixType is COMMIT" in the JSON schema (changes what is sent to the model: needs Harsh's approval). Measure the drop rate before and after.
+4. **Logging an API key is rated WARNING**, expected BLOCKER. A SECURITY rule in `ai-rules.md` should set this; the eval should check both with and without a rule.
+5. **Results vary between identical runs** (2, then 3 of 4 planted bugs at `temperature: 0`). Phase 2 scoring should run each case several times.
+6. **Summary names issues that have no comment.** The critic step (`verifier`) should catch this.
+7. Layer false positive: `navigator.clipboard` turns on NAVIGATION (trigger `navigator`). Harmless without rules; worth a look when rule selection matters (more than 25 rules).

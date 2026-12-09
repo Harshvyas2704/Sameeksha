@@ -57,7 +57,7 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 
 ### CLI
 - [x] **1.18 CLI** (`src/cli`). `sameeksha review --base <ref> --head <ref> [--json] [--config <path>]`. Pretty output grouped by file with severity icons; `--json` prints the validated `ReviewResult`. Exit 0 on AI failure (R1).
-- [ ] **1.19 Try it on real repos.** Run against 3+ real diffs (e.g. linkedin-writer PR branches). Record results in `TESTING.md`.
+- [x] **1.19 Try it on real repos.** Run against 3+ real diffs (e.g. linkedin-writer PR branches). Record results in `TESTING.md`.
 
 ## Deliverables
 
@@ -67,10 +67,10 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 
 ## Exit criteria
 
-- [ ] All tasks ticked, `npm test` and `npm run lint` pass.
-- [ ] CLI runs end to end on at least 3 real diffs.
-- [ ] 100% of printed comments are on real `+` lines (after line mapping).
-- [ ] 100% valid JSON after zod on 10 consecutive runs.
+- [x] All tasks ticked, `npm test` and `npm run lint` pass.
+- [x] CLI runs end to end on at least 3 real diffs.
+- [x] 100% of printed comments are on real `+` lines (after line mapping).
+- [x] 100% valid JSON after zod on 10 consecutive runs.
 - [x] A missing key, a 429, and an invalid model response all exit 0 with a clear message.
 - [x] Tests exist for S1, S2, S3, S4, S5, S9 (the rules that apply to this phase).
 - [ ] Harsh has run the CLI himself and confirmed.

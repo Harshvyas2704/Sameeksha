@@ -17,6 +17,11 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-09 · Task 1.19: Try it on real repos
+- **PR:** (branch `docs/real-repo-runs`)
+- **Changed:** docs/phases/phase-1-local-cli/TESTING.md (manual runs, what held up, bugs fixed, Phase 2 eval cases), docs/phases/phase-1-local-cli/README.md (1.19 and exit criteria ticked)
+- **Notes:** 11 runs on linkedin-writer plus 10 consecutive `--json` runs (all valid). Three bugs found and fixed in #15, #16, #17. Open: why one comment is dropped in 8/10 runs, and Harsh's confirmation.
+
 ### 2026-12-09 · Review output polish
 - **PR:** (branch `fix/review-output-polish`)
 - **Changed:** src/review/schema.ts (`DROP_REASONS`, `dropReasons` in `validateReview`, `stripStepPrefix` on `fixSteps`), src/review/index.ts (exports), src/providers/gemini.ts (`ai.comments_dropped` log), tests/review/schema.test.ts, tests/providers/gemini.test.ts
