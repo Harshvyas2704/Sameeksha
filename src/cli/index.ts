@@ -48,7 +48,9 @@ export async function runCli(
       baseRef: args.base,
       headRef: args.head,
       ...(args.config ? { configPath: args.config } : {}),
-      createProvider: deps.createProvider,
+      // --model wins over the config file, for this run only.
+      createProvider: (config) =>
+        deps.createProvider(args.model ? { ...config, model: args.model } : config),
     });
     deps.stdout(args.json ? `${JSON.stringify(report, null, 2)}\n` : formatReport(report));
     return 0;

@@ -98,6 +98,11 @@ export class GeminiProvider implements ReviewProvider {
   private async generateWithRetry(prompt: Prompt): Promise<GenerateContentResponse> {
     for (let attempt = 0; ; attempt++) {
       const started = Date.now();
+      // A request can take up to timeoutMs: say so first, so a long wait does not look stuck.
+      log.info("ai.waiting", {
+        attempt: attempt + 1,
+        timeoutSeconds: AI_LIMITS.timeoutMs / 1000,
+      });
       try {
         const response = await this.client.models.generateContent({
           model: this.model,

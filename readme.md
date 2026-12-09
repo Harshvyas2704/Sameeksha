@@ -34,6 +34,7 @@ npm install
 export GEMINI_API_KEY=...        # your own key; without it the review is skipped
 npm run review -- --base main --head HEAD          # pretty output
 npm run review -- --base main --head HEAD --json   # full report as JSON
+npm run review -- --base main --model gemini-2.5-flash   # another model for this run
 ```
 
 Check out the head branch first: context is read from the working tree. Rules and config are read from `--base`. Exit code is 0 even when the AI fails; 1 means invalid config or rules, or a bad ref.

@@ -69,6 +69,13 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Reason:** `@google/genai` 3.8 calls `v1` by default, and `v1` does not serve the default model alias `gemini-flash-latest`: every review got a 404 (`AI_BAD_REQUEST`). The same call on `v1beta` works. A test asserts the request URL contains `/v1beta/` and fails if the version goes back to `v1`.
 - **Alternatives considered:** Changing the default model to a fixed version like `gemini-2.5-flash` (works on `v1`, but D1 wants the model to stay config, and a `-latest` alias in a user's config would still break).
 
+### P1-56 · CLI `--model` flag and an `ai.waiting` log line
+- **Date:** 2026-12-09
+- **Task:** 1.19 (found in the real runs)
+- **Decision:** `sameeksha review --model <id>` overrides the config's `model` for that run. It is checked with the same `ModelIdSchema` as the config file (now exported from `src/config/schema.ts`); a bad ID exits 2. The default model does not change. Before every Gemini attempt the provider logs `ai.waiting attempt=<n> timeoutSeconds=120`.
+- **Reason:** On 2026-12-09 `gemini-flash-latest` answered 504/503 on all 3 attempts while `gemini-2.5-flash` answered at once, and the only way to change the model was a commit to the reviewed repo's base branch. D1 keeps the model as configuration; a flag is one more way to set it. A run waited ~6 minutes with no output, so the log line shows it is still working (numbers only, S1).
+- **Alternatives considered:** A `SAMEEKSHA_MODEL` environment variable (less visible in a command); changing the default model (D1, and the alias may recover).
+
 ### P1-46 · Prompt = system (instructions + rules) and user (code in boundaries)
 - **Date:** 2026-12-08
 - **Task:** 1.14
