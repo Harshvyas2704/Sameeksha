@@ -1,6 +1,7 @@
-import { ApiError, GoogleGenAI, type GenerateContentResponse } from "@google/genai";
+import { ApiError, type GenerateContentResponse } from "@google/genai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createGeminiClient,
   createGeminiProvider,
   GeminiProvider,
   ProviderError,
@@ -175,9 +176,18 @@ describe("S6: the key goes in a header, never in the URL or logs", () => {
         }),
       );
     });
-    const client = new GoogleGenAI({ apiKey: KEY, httpOptions: { fetch } });
+    // Our own client factory, so these tests also cover the HTTP options we really send.
+    const client = createGeminiClient(KEY, fetch);
     return { client, requests };
   }
+
+  it("calls the v1beta API, which serves the -latest model aliases (v1 returns 404)", async () => {
+    const { client, requests } = sdkWith(200, {
+      candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(okBody) }] } }],
+    });
+    await new GeminiProvider({ model: "gemini-flash-latest", client }).review(prompt);
+    expect(requests[0]?.url).toContain("/v1beta/models/gemini-flash-latest:generateContent");
+  });
 
   it("real SDK request: key only in x-goog-api-key", async () => {
     const { client, requests } = sdkWith(200, {

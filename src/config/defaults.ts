@@ -236,6 +236,12 @@ export const AI_LIMITS = {
   baseDelayMs: 2_000,
 } as const;
 
+/**
+ * Gemini API version the SDK calls. @google/genai 3.x defaults to "v1", which does not serve
+ * the `-latest` model aliases (404), so it is set explicitly.
+ */
+export const GEMINI_API_VERSION = "v1beta";
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;

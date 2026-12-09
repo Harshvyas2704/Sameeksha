@@ -1,6 +1,6 @@
 // Gemini provider (D1). The only file that imports the AI SDK (RULES A1).
 import { ApiError, GoogleGenAI, type GenerateContentResponse } from "@google/genai";
-import { AI_LIMITS } from "../config/defaults.js";
+import { AI_LIMITS, GEMINI_API_VERSION } from "../config/defaults.js";
 import { log } from "../log/index.js";
 import { REVIEW_JSON_SCHEMA, validateReview } from "../review/schema.js";
 import type { Prompt, ProviderReview, ReviewProvider } from "../types.js";
@@ -33,9 +33,22 @@ export function createGeminiProvider(
 ): GeminiProvider {
   const apiKey = env[API_KEY_ENV]?.trim();
   if (!apiKey) throw new ProviderError("AI_NO_KEY", `${API_KEY_ENV} is not set`);
-  // No SDK retries (retryOptions unset): R4 retries are ours, so they are counted and capped.
-  const client = new GoogleGenAI({ apiKey, httpOptions: { timeout: AI_LIMITS.timeoutMs } });
-  return new GeminiProvider({ model, client });
+  return new GeminiProvider({ model, client: createGeminiClient(apiKey) });
+}
+
+/**
+ * The SDK client with our HTTP options. `fetch` is only for tests (RULES T3).
+ * No SDK retries (retryOptions unset): R4 retries are ours, so they are counted and capped.
+ */
+export function createGeminiClient(apiKey: string, fetch?: typeof globalThis.fetch): GoogleGenAI {
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout: AI_LIMITS.timeoutMs,
+      apiVersion: GEMINI_API_VERSION,
+      ...(fetch ? { fetch } : {}),
+    },
+  });
 }
 
 export class GeminiProvider implements ReviewProvider {
