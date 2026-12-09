@@ -6,4 +6,4 @@ export {
   resolveConfig,
   type LoadConfigOptions,
 } from "./load.js";
-export { type Config, type UserConfig } from "./schema.js";
+export { ModelIdSchema, type Config, type UserConfig } from "./schema.js";

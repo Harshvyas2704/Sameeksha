@@ -106,6 +106,11 @@ describe("GeminiProvider.review", () => {
     });
     expect(limited.generateContent).toHaveBeenCalledTimes(3);
     expect(run.sleep.mock.calls).toEqual([[2000], [4000]]);
+    // A "waiting" line before every attempt, so a slow model does not look stuck.
+    const waiting = stderr.filter((line) => line.includes("ai.waiting"));
+    expect(waiting).toHaveLength(3);
+    expect(waiting[2]).toContain("attempt=3");
+    expect(waiting[2]).toContain("timeoutSeconds=120");
 
     const down = fakeClient(apiError(503), apiError(500), apiError(502));
     await expect(provider(down.client).instance.review(prompt)).rejects.toMatchObject({

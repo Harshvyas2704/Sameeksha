@@ -137,4 +137,29 @@ describe("runCli", () => {
     expect(err).toContain("unexpected error (Error)");
     expect(err).not.toContain("SECRET_CODE_IN_MESSAGE");
   });
+
+  it("--model overrides the config model for this run", async () => {
+    const models: string[] = [];
+    const capture = (): Partial<CliDeps> => ({
+      ...deps(),
+      createProvider: (config) => {
+        models.push(config.model);
+        return new FakeProvider([[]]);
+      },
+    });
+    const args = ["review", "--base", "main", "--head", "feature"];
+    expect(await runCli([...args, "--model", "gemini-2.5-flash"], capture())).toBe(0);
+    expect(await runCli(args, capture())).toBe(0);
+    expect(models).toEqual(["gemini-2.5-flash", "gemini-flash-latest"]);
+  });
+
+  it("--model must be a model ID: it ends up in the request path", async () => {
+    for (const bad of ["../models/x", "a/b", "-x", "gemini flash", "x".repeat(101)]) {
+      err = "";
+      expect(await runCli(["review", "--base", "main", `--model=${bad}`], deps())).toBe(2);
+      expect(err).toContain("--model must be a model ID");
+    }
+    expect(await runCli(["--help"], deps())).toBe(0);
+    expect(out).toContain("--model <id>");
+  });
 });

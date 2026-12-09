@@ -17,6 +17,11 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-09 · CLI `--model` flag and waiting log
+- **PR:** (branch `feature/cli-model-flag`)
+- **Changed:** src/cli/args.ts (`--model`, usage), src/cli/index.ts (model override passed to `createProvider`), src/config/schema.ts (`ModelIdSchema` shared), src/config/index.ts (export), src/providers/gemini.ts (`ai.waiting` before each attempt), tests/cli/index.test.ts, tests/providers/gemini.test.ts, README.md
+- **Notes:** `node dist/index.js review --base master --model gemini-2.5-flash`. Use it when the default alias is overloaded.
+
 ### 2026-12-09 · Fix: Gemini API version
 - **PR:** (branch `fix/gemini-api-version`)
 - **Changed:** src/config/defaults.ts (`GEMINI_API_VERSION = "v1beta"`), src/providers/gemini.ts (`createGeminiClient` sets `apiVersion`), src/providers/index.ts (export), tests/providers/gemini.test.ts (S6 tests use `createGeminiClient`; new v1beta URL test)
