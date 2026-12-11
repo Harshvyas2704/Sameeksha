@@ -19,8 +19,8 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 ### 2026-12-09 · Task 1.19: Try it on real repos
 - **PR:** (branch `docs/real-repo-runs`)
-- **Changed:** docs/phases/phase-1-local-cli/TESTING.md (manual runs, what held up, bugs fixed, Phase 2 eval cases), docs/phases/phase-1-local-cli/README.md (1.19 and exit criteria ticked)
-- **Notes:** 11 runs on linkedin-writer plus 10 consecutive `--json` runs (all valid). Three bugs found and fixed in #15, #16, #17. Open: why one comment is dropped in 8/10 runs, and Harsh's confirmation.
+- **Changed:** docs/phases/phase-1-local-cli/TESTING.md (manual runs, what held up, bugs fixed, Phase 2 eval cases), docs/phases/phase-1-local-cli/README.md (1.19 and all exit criteria ticked), docs/ROADMAP.md (Phase 1 ✅, Phase 2 🚧), CLAUDE.md (current phase: Phase 2)
+- **Notes:** 11 runs on linkedin-writer plus 10 consecutive `--json` runs (all valid). Three bugs found and fixed in #15, #16, #17. The dropped comment is `commitWithoutFix` (see TESTING.md, Phase 2 eval case 3). Harsh confirmed Phase 1 done on 2026-12-09.
 
 ### 2026-12-09 · Review output polish
 - **PR:** (branch `fix/review-output-polish`)
