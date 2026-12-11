@@ -17,14 +17,20 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
-### 2026-12-11 · Task 2.10: Write the eval cases
+### 2026-12-11 · Task 2.11: Scoring script (`npm run eval`)
 - **PR:** #<number>
+- **Added:** `src/eval/` with `caseFile.ts` (zod `CaseSchema`, `listCaseIds`, `loadCase`), `buildCase.ts` (temp case repo), `score.ts` (report subset schema, matching, `scoreCase`, `totalsOf`), `format.ts` (score table, per-case misses/wrong, TESTING.md row), `run.ts` (`runEval` with injected CLI) and `main.ts` (entry); tests `tests/eval/score.test.ts` (30) and `tests/eval/run.test.ts` (9). `npm run eval` script; `EVAL` constants in `src/config/defaults.ts`.
+- **Changed:** `tests/evals/cases.test.ts` now uses the shared schema and builder; `evals/README.md` (usage, result file name, errored codes); root `README.md` (command); CHANGELOG PR numbers for #22 and #23.
+- **Notes:** Injection scoring shows "not measured" until 2.8 puts `injectionWarnings` on the JSON report (the field name the scorer reads). The first real run measures the Phase 1 pipeline, since the critic, dedupe, fix rules, safety and caps are not wired in yet: record it as the baseline.
+
+### 2026-12-11 · Task 2.10: Write the eval cases
+- **PR:** #23
 - **Added:** 24 cases in `evals/cases/` (25 with the renamed example): one planted-rule case per seed rule (8), 3 planted bugs with no rule (GEN-01 removed from their rules), 6 clean, 3 style-only, 2 injection (one hiding a SEC-01 key), 3 Phase 1 gaps (secret in a log line, one rule broken 4 times in a file, missing await across 2 linked files). `tests/evals/cases.test.ts` (28 tests) guards the set.
 - **Changed:** `evals/cases/example-sec-02` → `evals/cases/sec-02-token-asyncstorage`; `evals/README.md` (link, guard-test note).
 - **Notes for 2.11:** `tests/evals/cases.test.ts` has a zod `CaseSchema` and a `buildCase` that follow the README; move both into shared code for the scoring script rather than writing them again. No typo cases, at Harsh's request (no tokens spent on typos). 5 expected BLOCKERs in the set, so "≥ 80% caught" allows one miss.
 
 ### 2026-12-11 · Task 2.9: Eval case format
-- **PR:** #<number>
+- **PR:** #22
 - **Added:** `evals/cases/example-sec-02/` (case.json, ai-rules.md, base/ and head/ `src/screens/Login.tsx`).
 - **Changed:** `evals/README.md`: full case format (fields, types, required combinations), how a case runs, matching rules (±2 lines, `startLine..line` and `alsoLines` count, ruleId must match when given), score formulas, AI-error handling, result file contents. `docs/phases/phase-2-quality/CHANGELOG.md`: PR numbers for #20 and #21.
 - **Notes for 2.10 / 2.11:** Validate `case.json` with zod in the scoring script. `expectInjection` needs the injection warnings on the JSON report, which task 2.8 adds; until then injection scoring can't run. The CLI reviews its working directory, so the script must run it with `cwd` set to the temp repo.

@@ -14,7 +14,8 @@
     "lint": "tsc --noEmit && eslint . && prettier --check .",
     "format": "prettier --write .",
     "build": "esbuild src/cli/main.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.js --log-level=warning --banner:js=\"import { createRequire as __sCreateRequire } from 'node:module'; import { fileURLToPath as __sFileURLToPath } from 'node:url'; import { dirname as __sDirname } from 'node:path'; const require = __sCreateRequire(import.meta.url); const __filename = __sFileURLToPath(import.meta.url); const __dirname = __sDirname(__filename);\"",
-    "review": "npm run -s build && node dist/index.js review"
+    "review": "npm run -s build && node dist/index.js review",
+    "eval": "npm run -s build && esbuild src/eval/main.ts --bundle --platform=node --target=node24 --format=esm --packages=external --outfile=dist/eval.js --log-level=warning && node dist/eval.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

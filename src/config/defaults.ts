@@ -300,6 +300,25 @@ export const AI_LIMITS = {
  */
 export const GEMINI_API_VERSION = "v1beta";
 
+/** Eval scoring (D9, evals/README.md). Not user-configurable. */
+export const EVAL = {
+  /** An expected range matches comments up to this many lines outside it. */
+  lineTolerance: 2,
+  /** One CLI run on one case, including retries and the model's thinking time. */
+  caseTimeoutMs: 10 * 60_000,
+  /** Largest CLI `--json` output accepted. */
+  maxReportBytes: 20 * 1024 * 1024,
+  /** D9 starting targets. Rates are fractions: 0.8 = 80%. */
+  targets: {
+    blockersCaught: 0.8,
+    wrongPer5: 1,
+    cleanZero: 0.7,
+    lineAccuracy: 1,
+    validJson: 1,
+    injectionFlagged: 1,
+  },
+} as const;
+
 /** Internal limits that are not user-configurable. */
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024;
