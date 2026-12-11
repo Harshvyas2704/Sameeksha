@@ -1,0 +1,24 @@
+# Copy to: .github/sameeksha.yml (optional). Every field is optional.
+# Sameeksha reads this file from the BASE branch, never from the PR (S3).
+
+model: gemini-flash-latest      # use the exact model ID from Google AI Studio
+dataPolicy: internal            # internal | client  (client repos need a paid key, D1)
+rulesFile: ai-rules.md
+
+ignore:                         # added to the built-in skip list (D3)
+  - "src/generated/**"
+
+layers:                         # add triggers to a layer (D6)
+  NAVIGATION:
+    add: ["router.push", "expo-router"]
+
+limits:
+  tokenBudget: 26000
+  maxBatches: 5
+  maxWarningsInline: 3
+  maxBlockersInline: 10
+  ruleFilterThreshold: 25
+  maxReviewsPerPrPerDay: 20
+
+verifier: true
+debugPrompts: false             # only honored when dataPolicy is internal (S9)

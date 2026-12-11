@@ -82,3 +82,10 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** `applyCaps` ranks BLOCKERs with the same D4 order as WARNINGs (has ruleId, layer, fixType, then input order) when there are more than `maxBlockersInline`. Inline comments keep input order. `summaryNotes` = extra BLOCKERs and WARNINGs, NITPICKs and the unplaced comments, sorted most severe first, then input order. The limits come from the existing `config.limits.maxBlockersInline` / `maxWarningsInline`.
 - **Reason:** D4 ranks only WARNINGs, but the BLOCKER safety limit also needs an order, and the same order is the simplest to explain. Putting severity first in the notes makes a BLOCKER that missed its line visible at the top of the collapsed section.
 - **Alternatives considered:** Keeping the first 10 BLOCKERs in input order (depends on file order, not importance).
+
+### P2-10 · Eval matching: inline comments only, ±2 lines, rule must match when given
+- **Date:** 2026-12-11
+- **Task:** 2.9
+- **Decision:** Only inline comments are scored. A comment matches an expected finding when it is in the same file, any of its lines (`line`, `startLine..line`, `alsoLines`) is within the expected range ±2, and its `ruleId` equals the expected one when that is a string (`null` = any). Unmatched comments are wrong, except those listed in a case's `allow`. Severity decides which score a finding counts toward, but does not need to match for "caught". Runs with AI errors other than bad JSON are reported as errored and left out of the scores.
+- **Reason:** Inline comments are what developers see, and D9's targets are about them. ±2 tolerates the model pointing at a neighbouring line of the same statement, while still telling distinct problems apart. `allow` stops a case from punishing a real issue the author did not plant. An outage says nothing about quality, so it must not move the scores.
+- **Alternatives considered:** Exact line match (penalises multi-line statements); counting summary notes as caught (hides that a BLOCKER did not make it inline); requiring an exact severity (too strict while the prompt is tuned; reported separately instead).

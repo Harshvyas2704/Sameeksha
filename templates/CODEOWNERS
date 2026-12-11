@@ -1,0 +1,10 @@
+# Copy to: .github/CODEOWNERS (Phase 5, D7).
+# Only the listed owner(s) can approve changes to the rules file.
+#
+# Also enable on the default branch:
+#   Settings > Branches (or Rulesets) > Require a pull request before merging
+#     > Require review from Code Owners
+# Note: on private repos this needs a paid GitHub plan (Team / Enterprise).
+
+/ai-rules.md   @tech-lead-username
+/.github/sameeksha.yml   @tech-lead-username
