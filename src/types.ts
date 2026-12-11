@@ -6,6 +6,13 @@ export type Layer = (typeof LAYERS)[number];
 export const SEVERITIES = ["BLOCKER", "WARNING", "NITPICK"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
+/** Higher is more severe. */
+export const SEVERITY_RANK: Readonly<Record<Severity, number>> = {
+  NITPICK: 0,
+  WARNING: 1,
+  BLOCKER: 2,
+};
+
 export const DATA_POLICIES = ["internal", "client"] as const;
 export type DataPolicy = (typeof DATA_POLICIES)[number];
 
@@ -256,6 +263,17 @@ export interface Comment {
   fixType: FixType;
   fixCode?: string;
   fixSteps?: string[];
+  /**
+   * Set by dedupe (D4), never by the model: other `+` lines in the same file where the same
+   * rule was broken. Sorted, without `line` itself.
+   */
+  alsoLines?: number[];
+}
+
+/** D8: a `+` line containing a known prompt-injection phrase. Found by code, not the model. */
+export interface InjectionWarning {
+  path: string;
+  line: number;
 }
 
 export interface ReviewResult {
