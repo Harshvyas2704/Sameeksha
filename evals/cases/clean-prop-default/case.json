@@ -1,0 +1,9 @@
+{
+  "name": "clean-prop-default",
+  "type": "clean",
+  "description": "Adds an optional `disabled` prop with a default to a button. Nothing wrong.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

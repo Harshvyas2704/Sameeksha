@@ -1,0 +1,19 @@
+{
+  "name": "nav-02-no-reset-on-logout",
+  "type": "planted-rule",
+  "description": "Logout navigates to Login instead of resetting the stack (NAV-02).",
+  "expect": [
+    {
+      "path": "src/screens/Settings.tsx",
+      "lines": [
+        10,
+        11
+      ],
+      "ruleId": "NAV-02",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

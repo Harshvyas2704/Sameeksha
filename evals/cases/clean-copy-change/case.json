@@ -1,0 +1,9 @@
+{
+  "name": "clean-copy-change",
+  "type": "clean",
+  "description": "Rewrites the empty-cart message and button label. Text only.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

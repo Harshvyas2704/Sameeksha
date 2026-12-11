@@ -21,7 +21,7 @@ evals/cases/<case-id>/
 
 - `<case-id>` = the folder name, kebab-case, equal to `case.json` → `name`.
 - `head/` only holds the files the PR adds or changes. Everything else is taken from `base/`. Deleting files is not supported (a deleted file has no `+` lines to comment on anyway).
-- See [`cases/example-sec-02/`](cases/example-sec-02/) for a complete case.
+- See [`cases/sec-02-token-asyncstorage/`](cases/sec-02-token-asyncstorage/) for a complete case.
 
 ## How a case runs
 
@@ -39,7 +39,7 @@ Nothing from the case is executed (S2): the code is only read and sent for revie
 
 ```json
 {
-  "name": "example-sec-02",
+  "name": "sec-02-token-asyncstorage",
   "type": "planted-rule",
   "description": "Login handler saves the auth token with AsyncStorage.setItem (SEC-02).",
   "expect": [
@@ -114,5 +114,6 @@ Results hold counts, paths, lines and rule IDs. They never hold model text (titl
 - Invented code only. Never real client code (RULES.md G5).
 - Keep each case tiny: 1 to 3 changed files, a few lines changed. Base files can be a bit bigger to give context.
 - Line numbers in `expect` are head line numbers. Re-check them after editing a head file.
+- After adding or editing a case, run `npx vitest run tests/evals` (also part of `npm test`). It builds every case without an AI call and checks the format, that every expected line is a `+` line, that every ruleId exists in the case's rules, and that the injection scan flags exactly `expectInjection`.
 - One planted problem per case, unless the case is about dedupe or caps.
 - When a real pilot PR teaches something new, turn it into a case.

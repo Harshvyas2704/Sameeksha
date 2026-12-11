@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-11 · Task 2.10: Write the eval cases
+- **PR:** #<number>
+- **Added:** 24 cases in `evals/cases/` (25 with the renamed example): one planted-rule case per seed rule (8), 3 planted bugs with no rule (GEN-01 removed from their rules), 6 clean, 3 style-only, 2 injection (one hiding a SEC-01 key), 3 Phase 1 gaps (secret in a log line, one rule broken 4 times in a file, missing await across 2 linked files). `tests/evals/cases.test.ts` (28 tests) guards the set.
+- **Changed:** `evals/cases/example-sec-02` → `evals/cases/sec-02-token-asyncstorage`; `evals/README.md` (link, guard-test note).
+- **Notes for 2.11:** `tests/evals/cases.test.ts` has a zod `CaseSchema` and a `buildCase` that follow the README; move both into shared code for the scoring script rather than writing them again. No typo cases, at Harsh's request (no tokens spent on typos). 5 expected BLOCKERs in the set, so "≥ 80% caught" allows one miss.
+
 ### 2026-12-11 · Task 2.9: Eval case format
 - **PR:** #<number>
 - **Added:** `evals/cases/example-sec-02/` (case.json, ai-rules.md, base/ and head/ `src/screens/Login.tsx`).

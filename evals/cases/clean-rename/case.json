@@ -1,0 +1,9 @@
+{
+  "name": "clean-rename",
+  "type": "clean",
+  "description": "Renames short variable names in a date helper to descriptive ones. Same behavior.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

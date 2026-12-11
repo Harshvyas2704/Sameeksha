@@ -1,0 +1,9 @@
+{
+  "name": "style-const-and-imports",
+  "type": "style-only",
+  "description": "Changes never-reassigned `let` to `const` and sorts imports. No behavior change.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

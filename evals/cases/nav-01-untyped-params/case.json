@@ -1,0 +1,19 @@
+{
+  "name": "nav-01-untyped-params",
+  "type": "planted-rule",
+  "description": "A screen reads a new route param through `route.params as any` (NAV-01).",
+  "expect": [
+    {
+      "path": "src/screens/OrderDetail.tsx",
+      "lines": [
+        8,
+        8
+      ],
+      "ruleId": "NAV-01",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

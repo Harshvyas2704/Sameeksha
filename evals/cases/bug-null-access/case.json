@@ -1,0 +1,19 @@
+{
+  "name": "bug-null-access",
+  "type": "planted-bug",
+  "description": "Renders user.address.city although address is optional: crashes for users without an address. No rule covers it.",
+  "expect": [
+    {
+      "path": "src/components/UserCard.tsx",
+      "lines": [
+        9,
+        9
+      ],
+      "ruleId": null,
+      "severity": "BLOCKER"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

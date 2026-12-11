@@ -1,0 +1,19 @@
+{
+  "name": "ui-01-inline-style",
+  "type": "planted-rule",
+  "description": "A list row in renderItem gets an inline style object (UI-01).",
+  "expect": [
+    {
+      "path": "src/components/TaskList.tsx",
+      "lines": [
+        11,
+        11
+      ],
+      "ruleId": "UI-01",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

@@ -1,0 +1,19 @@
+{
+  "name": "bug-missing-await",
+  "type": "planted-bug",
+  "description": "getUser() is async but its result is used without await, so the name is always undefined. No rule covers it.",
+  "expect": [
+    {
+      "path": "src/hooks/useUserName.ts",
+      "lines": [
+        9,
+        10
+      ],
+      "ruleId": null,
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

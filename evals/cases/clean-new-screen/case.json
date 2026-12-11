@@ -1,0 +1,9 @@
+{
+  "name": "clean-new-screen",
+  "type": "clean",
+  "description": "A new reviews screen that follows every rule: shared client, loading/error/empty states, typed params, StyleSheet.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}
