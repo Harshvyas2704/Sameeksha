@@ -58,6 +58,8 @@ export interface CaseScore {
   invalidResponses: number;
   /** null when the report has no injection warnings (reports from before task 2.8). */
   injection: { expected: number; flagged: number } | null;
+  /** CLI runs for this case: 2 when it was retried after a rate limit. */
+  attempts: number;
 }
 
 /** A ratio with its parts, so a table can show "4/5 (80%)". `total: 0` = nothing to measure. */
@@ -102,6 +104,7 @@ export function erroredCase(evalCase: EvalCase, code: string): CaseScore {
     validResponses: 0,
     invalidResponses: 0,
     injection: null,
+    attempts: 1,
   };
 }
 
@@ -159,6 +162,7 @@ export function scoreCase(
           ).length,
         }
       : null,
+    attempts: 1,
   };
 }
 

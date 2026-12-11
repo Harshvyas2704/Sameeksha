@@ -308,6 +308,10 @@ export const EVAL = {
   caseTimeoutMs: 10 * 60_000,
   /** Largest CLI `--json` output accepted. */
   maxReportBytes: 20 * 1024 * 1024,
+  /** A case that ends with AI_RATE_LIMITED is run once more after this wait (one minute). */
+  rateLimitRetryMs: 60_000,
+  /** Upper bound for `--delay` between cases, in seconds. */
+  maxDelaySeconds: 600,
   /** D9 starting targets. Rates are fractions: 0.8 = 80%. */
   targets: {
     blockersCaught: 0.8,

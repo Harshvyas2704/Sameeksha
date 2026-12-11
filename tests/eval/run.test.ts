@@ -3,7 +3,12 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { formatCases, formatTestingRow, formatTotals } from "../../src/eval/format.js";
+import {
+  formatCases,
+  formatRetries,
+  formatTestingRow,
+  formatTotals,
+} from "../../src/eval/format.js";
 import { runEval, type CliResult, type EvalDeps, type EvalResultFile } from "../../src/eval/run.js";
 
 let root: string;
@@ -69,6 +74,7 @@ function deps(responses: Record<string, CliResult>, calls: string[][] = []): Eva
     },
     now: () => new Date(Date.UTC(2026, 11, 11, 10, 0, clock++)),
     progress: () => undefined,
+    sleep: () => Promise.resolve(),
   };
 }
 
@@ -155,8 +161,8 @@ describe("runEval", () => {
     ["JSON of the wrong shape", { exitCode: 0, stdout: '{"status":"weird"}' }, "REPORT_INVALID"],
     [
       "an AI outage",
-      cliReport([], { status: "skipped", skipCode: "AI_RATE_LIMITED" }),
-      "AI_RATE_LIMITED",
+      cliReport([], { status: "skipped", skipCode: "AI_UNAVAILABLE" }),
+      "AI_UNAVAILABLE",
     ],
   ])("marks a case errored on %s", async (_, response, code) => {
     const run = await runEval(
@@ -185,5 +191,64 @@ describe("format", () => {
     expect(formatTestingRow(run.totals, "2026-12-11")).toBe(
       "| 2026-12-11 | <change made> | 1/1 (100%) | 0.0 | 1/1 (100%) | 100% | 100% | ✅ |",
     );
+  });
+});
+
+describe("rate limits", () => {
+  const limited = cliReport([], { status: "skipped", skipCode: "AI_RATE_LIMITED" });
+  const ok = cliReport([{ path: "src/a.ts", line: 2, ruleId: null, severity: "BLOCKER" }]);
+
+  /** Answers CLI calls in order from `queue`, records sleeps and progress lines. */
+  function queued(queue: CliResult[]) {
+    const sleeps: number[] = [];
+    const progress: string[] = [];
+    let calls = 0;
+    const evalDeps: EvalDeps = {
+      runCli: () => Promise.resolve(queue[calls++] ?? ok),
+      now: () => new Date(Date.UTC(2026, 11, 12)),
+      progress: (text) => progress.push(text),
+      sleep: (ms) => {
+        sleeps.push(ms);
+        return Promise.resolve();
+      },
+    };
+    return { evalDeps, sleeps, progress, calls: () => calls };
+  }
+
+  it("waits --delay between cases, not before the first or after the last", async () => {
+    const q = queued([ok, cliReport([])]);
+    await runEval({ casesDir, resultsDir, delaySeconds: 60 }, q.evalDeps);
+    expect(q.sleeps).toEqual([60_000]);
+  });
+
+  it("retries a rate-limited case once after a minute, and keeps the retry's result", async () => {
+    const q = queued([limited, ok]);
+    const run = await runEval({ casesDir, resultsDir, caseIds: ["a-planted"] }, q.evalDeps);
+    expect(q.calls()).toBe(2);
+    expect(q.sleeps).toEqual([60_000]);
+    expect(run.scores[0]).toMatchObject({ outcome: "scored", attempts: 2 });
+    expect(q.progress[0]).toContain("rate limited, retrying once in 60s");
+    expect(formatRetries(run.scores)[0]).toContain("1 (1 recovered)");
+    expect(formatRetries(run.scores)[0]).toContain("per-minute limit");
+  });
+
+  it("gives up after one retry and says it looks like a daily limit", async () => {
+    const q = queued([limited, limited]);
+    const run = await runEval({ casesDir, resultsDir, caseIds: ["a-planted"] }, q.evalDeps);
+    expect(q.calls()).toBe(2);
+    expect(run.scores[0]).toMatchObject({
+      outcome: "errored",
+      code: "AI_RATE_LIMITED",
+      attempts: 2,
+    });
+    expect(formatRetries(run.scores)[0]).toContain("probably a daily limit");
+  });
+
+  it("does not retry other errors, and prints no retry line", async () => {
+    const q = queued([cliReport([], { status: "skipped", skipCode: "AI_TIMEOUT" })]);
+    const run = await runEval({ casesDir, resultsDir, caseIds: ["a-planted"] }, q.evalDeps);
+    expect(q.calls()).toBe(1);
+    expect(q.sleeps).toEqual([]);
+    expect(formatRetries(run.scores)).toEqual([]);
   });
 });

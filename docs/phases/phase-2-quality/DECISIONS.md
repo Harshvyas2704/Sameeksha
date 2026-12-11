@@ -124,3 +124,10 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** `runReview` collects line-mapped comments from every batch, then calls `refineComments` once. The critic, fix rules and safety run on inline and unplaced comments; dedupe runs on inline only; caps take both and produce `comments` and `notes`. A partial run (AI failure after some batches) is refined the same way before it is returned. The injection scan runs on the reviewable files before any AI call, so it is reported even when the AI is skipped. The verifier (2.6) is not wired; its slot is marked before caps.
 - **Reason:** Dedupe and caps are about the whole PR, not one batch (a rule repeated across batches of one file, the 3-WARNING limit). Unplaced comments still reach the summary, so they get the same filtering; their lines are not trustworthy, so they are not deduped by line. D8 wants the injection warning independent of the model.
 - **Alternatives considered:** Running the stages per batch (caps would allow 3 WARNINGs per batch); a separate `summaryNotes` field next to `notes` (two lists with overlapping meaning).
+
+### P2-16 · Eval waits on rate limits: optional delay, one retry after a minute
+- **Date:** 2026-12-12
+- **Task:** 2.12 (eval support)
+- **Decision:** `npm run eval -- --delay <s>` waits between cases (0 to 600, default 0). A case that ends with `AI_RATE_LIMITED` is run once more after 60 s; its result records `attempts: 2`, and the run prints whether the retries recovered. Other errors are not retried.
+- **Reason:** The baseline run hit 429s after ~20 requests, and it was not clear whether the limit was per minute or per day. The CLI's own retries (2 s, 4 s, R4) are too short to ride out a per-minute window. A one-minute retry fixes a per-minute limit and, when it fails, shows that the limit is daily, at the cost of one extra call. Default delay 0 keeps quick `--case` checks fast.
+- **Alternatives considered:** Always waiting 60 s between cases (adds ~25 minutes to every run, even when not needed); longer CLI retries (R4 is a product rule for real PRs, not an eval setting).
