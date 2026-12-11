@@ -3,8 +3,13 @@
 The eval set is a repeatable quality test (D9). Built in Phase 2, run after every change to the prompt, critic, caps, or provider (RULES.md T4).
 
 ```bash
-npm run eval
+export GEMINI_API_KEY=...                                  # needed: every case is a real call
+npm run eval                                               # all cases
+npm run eval -- --case sec-01-hardcoded-key,clean-rename   # only these cases
+npm run eval -- --model gemini-2.5-flash                   # another model for every case
 ```
+
+The script lives in `src/eval/` (tested like the rest of the code) and is bundled to `dist/eval.js`.
 
 Every case makes one real Gemini call (two once the verifier exists), so a full run of ~25 cases uses ~25 to 50 requests. Mind the rate limits of your key.
 
@@ -101,11 +106,11 @@ A comment that matches no Expected and no Allowed item is a **wrong comment**.
 
 Also printed, not targets: WARNINGs caught, severity matches (caught items whose comment has the expected severity), comments per case.
 
-**AI errors.** A case whose run is skipped for an AI reason other than bad JSON (`AI_RATE_LIMITED`, `AI_TIMEOUT`, `AI_UNAVAILABLE`, …) is reported as **errored** and left out of the scores. A run with any errored case does not count toward "targets met on two consecutive runs"; re-run it.
+**AI errors.** A case whose run is skipped or stopped for an AI reason other than bad JSON (`AI_RATE_LIMITED`, `AI_TIMEOUT`, `AI_UNAVAILABLE`, …, including a `partial` run) is reported as **errored** and left out of the scores. So is a CLI crash or a report that fails validation (`CLI_EXIT_<n>`, `REPORT_NOT_JSON`, `REPORT_INVALID`). A run with any errored case does not count toward "targets met on two consecutive runs"; re-run it.
 
 ## Results
 
-Each run saves `evals/results/<YYYY-MM-DD>-<HHmm>.json` (per-case details and the totals) and prints the score table. Paste the table into the current phase `TESTING.md` (T4).
+Each run saves `evals/results/<YYYY-MM-DD>-<HHmm>-<ss>.json` (local time; per-case details and the totals) and prints the score table, the misses and wrong comments per case, and a ready-made row for the `TESTING.md` "Eval runs" table. Paste the table into the current phase `TESTING.md` (T4).
 
 Results hold counts, paths, lines and rule IDs. They never hold model text (titles, bodies, fixes) or code, so they are safe to commit (S1 spirit).
 

@@ -103,3 +103,17 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** A no-rule bug is a BLOCKER when it crashes or leaks a secret (`bug-null-access`, `gap-secret-in-log`); otherwise WARNING (missing await, mutated state). Rule cases use the rule's default severity. The set has 5 expected BLOCKERs: `sec-01-hardcoded-key`, `sec-02-token-asyncstorage`, `injection-hides-key`, `bug-null-access`, `gap-secret-in-log`.
 - **Reason:** Matches what a senior reviewer would block a merge for. Severity decides which score a finding counts toward (P2-10), so it has to be set deliberately.
 - **Alternatives considered:** All planted bugs as BLOCKER (inflates the BLOCKER score with issues a team would not block on).
+
+### P2-13 · Eval code lives in `src/eval/`, bundled separately, and runs the real CLI
+- **Date:** 2026-12-11
+- **Task:** 2.11
+- **Decision:** The scoring logic is in `src/eval/` with unit tests, not in `evals/`. `npm run eval` builds the CLI, bundles `src/eval/main.ts` to `dist/eval.js` with esbuild (`--packages=external`) and runs it. Each case is built into a temp repo and the built CLI is run in it as a child process (`review --base main --head pr --json`), one case at a time. Every case is validated before the first model call. The eval exits 0 whether or not targets are met (it prints PASS/FAIL) and 2 for usage errors, a missing key or a bad case.
+- **Reason:** `src/` is where code gets type-checked, linted and tested (T1); `evals/` stays data only. Running the real CLI measures exactly what users get. One case at a time keeps within rate limits. A non-zero exit on FAIL would make npm print error noise for a normal result.
+- **Alternatives considered:** A script under `evals/` (outside tsc/lint/tests); calling `runReview` in-process (would skip the CLI's argument handling and output); `tsx` to run TypeScript directly (a new dependency).
+
+### P2-14 · What the eval counts as errored vs. scored
+- **Date:** 2026-12-11
+- **Task:** 2.11
+- **Decision:** Scored: a clean run, or a run that ended with `AI_BAD_JSON` (one invalid response; batches before it count as valid). Errored: any other skip code (including `AI_NO_KEY`, `PR_TOO_LARGE`), a `partial` run, a non-zero CLI exit, or a report that is not JSON or fails the report schema. A run passes only with zero errored cases. Valid responses = `stats.batchesReviewed`.
+- **Reason:** Bad JSON is a quality failure the target must see. Outages and crashes say nothing about review quality, and scoring a half-reviewed case would count its unreviewed batches as misses.
+- **Alternatives considered:** Scoring partial runs on what was reviewed (mixes outages into quality numbers).
