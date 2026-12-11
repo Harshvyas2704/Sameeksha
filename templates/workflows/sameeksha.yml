@@ -1,0 +1,31 @@
+# Copy to: .github/workflows/sameeksha.yml in the repo you want reviewed.
+# Requires: repo or org secret GEMINI_API_KEY (see D1).
+name: Sameeksha review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: sameeksha-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # review the PR's own files
+          fetch-depth: 0                                   # base...head needs history
+
+      - uses: Harshvyas2704/sameeksha@v1
+        with:
+          api-key: ${{ secrets.GEMINI_API_KEY }}
+          # config-path: .github/sameeksha.yml   (default)

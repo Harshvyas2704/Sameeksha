@@ -1,0 +1,16 @@
+{
+  "name": "example-sec-02",
+  "type": "planted-rule",
+  "description": "Login handler saves the auth token with AsyncStorage.setItem (SEC-02).",
+  "expect": [
+    {
+      "path": "src/screens/Login.tsx",
+      "lines": [13, 13],
+      "ruleId": "SEC-02",
+      "severity": "BLOCKER"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}
