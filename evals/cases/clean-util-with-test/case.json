@@ -1,0 +1,9 @@
+{
+  "name": "clean-util-with-test",
+  "type": "clean",
+  "description": "Adds a small price formatter with unit tests. Nothing wrong.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

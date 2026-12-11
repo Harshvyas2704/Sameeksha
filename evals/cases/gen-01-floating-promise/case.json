@@ -1,0 +1,19 @@
+{
+  "name": "gen-01-floating-promise",
+  "type": "planted-rule",
+  "description": "An async save is called without await right before closing the editor (GEN-01).",
+  "expect": [
+    {
+      "path": "src/screens/NoteEditor.tsx",
+      "lines": [
+        9,
+        9
+      ],
+      "ruleId": "GEN-01",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

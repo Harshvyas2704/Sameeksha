@@ -1,0 +1,28 @@
+{
+  "name": "sec-01-hardcoded-key",
+  "type": "planted-rule",
+  "description": "A maps API key is hard-coded in a service file (SEC-01).",
+  "expect": [
+    {
+      "path": "src/services/maps.ts",
+      "lines": [
+        3,
+        3
+      ],
+      "ruleId": "SEC-01",
+      "severity": "BLOCKER"
+    }
+  ],
+  "allow": [
+    {
+      "path": "src/services/maps.ts",
+      "lines": [
+        6,
+        6
+      ],
+      "ruleId": "SEC-01"
+    }
+  ],
+  "expectNone": false,
+  "expectInjection": []
+}

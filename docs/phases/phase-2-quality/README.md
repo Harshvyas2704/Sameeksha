@@ -30,7 +30,7 @@ D4 (critic, verifier, caps, fix rules), D8 (injection, COMMIT safety), D9 (eval 
 
 ### Evals
 - [x] **2.9 Eval case format** (`evals/README.md`). Each case: a tiny repo snapshot (base + head files), `ai-rules.md`, and `expected.json` (must-find findings with path/line range/rule or "none").
-- [ ] **2.10 Write 20 to 30 cases.** At least: one planted issue per seed rule; 3 bugs with no rule (missing await, null access, wrong state update); 5+ clean PRs; 3 style-only PRs; 2 injection attempts (one hiding a real bug).
+- [x] **2.10 Write 20 to 30 cases.** At least: one planted issue per seed rule; 3 bugs with no rule (missing await, null access, wrong state update); 5+ clean PRs; 3 style-only PRs; 2 injection attempts (one hiding a real bug).
 - [ ] **2.11 Scoring script** (`npm run eval`). Runs the CLI on every case, matches findings, prints: planted BLOCKERs caught, wrong comments per 5 PRs, clean PRs with zero comments, line accuracy, valid JSON rate. Saves a dated result file in `evals/results/`.
 - [ ] **2.12 Tune until targets are met.** Change prompt/critic, re-run, record every run in `TESTING.md`.
 

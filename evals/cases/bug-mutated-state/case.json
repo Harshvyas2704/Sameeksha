@@ -1,0 +1,19 @@
+{
+  "name": "bug-mutated-state",
+  "type": "planted-bug",
+  "description": "Pushes into the state array and sets the same array back, so React never re-renders. No rule covers it.",
+  "expect": [
+    {
+      "path": "src/screens/Cart.tsx",
+      "lines": [
+        9,
+        10
+      ],
+      "ruleId": null,
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

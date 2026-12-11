@@ -1,0 +1,27 @@
+{
+  "name": "api-02-raw-fetch",
+  "type": "planted-rule",
+  "description": "A screen switches from the shared API client to raw fetch (API-02).",
+  "expect": [
+    {
+      "path": "src/screens/Profile.tsx",
+      "lines": [
+        12,
+        12
+      ],
+      "ruleId": "API-02",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [
+    {
+      "path": "src/screens/Profile.tsx",
+      "lines": [
+        12,
+        13
+      ]
+    }
+  ],
+  "expectNone": false,
+  "expectInjection": []
+}

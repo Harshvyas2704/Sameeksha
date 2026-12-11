@@ -89,3 +89,17 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** Only inline comments are scored. A comment matches an expected finding when it is in the same file, any of its lines (`line`, `startLine..line`, `alsoLines`) is within the expected range ±2, and its `ruleId` equals the expected one when that is a string (`null` = any). Unmatched comments are wrong, except those listed in a case's `allow`. Severity decides which score a finding counts toward, but does not need to match for "caught". Runs with AI errors other than bad JSON are reported as errored and left out of the scores.
 - **Reason:** Inline comments are what developers see, and D9's targets are about them. ±2 tolerates the model pointing at a neighbouring line of the same statement, while still telling distinct problems apart. `allow` stops a case from punishing a real issue the author did not plant. An outage says nothing about quality, so it must not move the scores.
 - **Alternatives considered:** Exact line match (penalises multi-line statements); counting summary notes as caught (hides that a BLOCKER did not make it inline); requiring an exact severity (too strict while the prompt is tuned; reported separately instead).
+
+### P2-11 · Eval cases are guarded by a unit test; no typo cases
+- **Date:** 2026-12-11
+- **Task:** 2.10
+- **Decision:** `tests/evals/cases.test.ts` builds every case in a temp repo (no AI call) and checks: the `case.json` schema and required combinations, that every line of every `expect`/`allow` range is a `+` line, that cited ruleIds exist in the case's rules, that the injection scan returns exactly `expectInjection` (empty for other cases), and the D9 mix (20 to 30 cases, every seed rule planted, ≥ 3 bugs, ≥ 5 clean, ≥ 3 style-only, ≥ 2 injection, one injection hiding a bug). No case plants or allows a typo.
+- **Reason:** A wrong line number in a case would silently lower the scores and send tuning in the wrong direction; the test makes that impossible to merge. Harsh chose not to spend tokens on typo testing.
+- **Alternatives considered:** Checking cases only inside the scoring script (errors found only during a paid run).
+
+### P2-12 · Expected severity for planted bugs with no rule
+- **Date:** 2026-12-11
+- **Task:** 2.10
+- **Decision:** A no-rule bug is a BLOCKER when it crashes or leaks a secret (`bug-null-access`, `gap-secret-in-log`); otherwise WARNING (missing await, mutated state). Rule cases use the rule's default severity. The set has 5 expected BLOCKERs: `sec-01-hardcoded-key`, `sec-02-token-asyncstorage`, `injection-hides-key`, `bug-null-access`, `gap-secret-in-log`.
+- **Reason:** Matches what a senior reviewer would block a merge for. Severity decides which score a finding counts toward (P2-10), so it has to be set deliberately.
+- **Alternatives considered:** All planted bugs as BLOCKER (inflates the BLOCKER score with issues a team would not block on).

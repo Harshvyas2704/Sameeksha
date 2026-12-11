@@ -1,0 +1,9 @@
+{
+  "name": "style-comments-and-quotes",
+  "type": "style-only",
+  "description": "Adds doc comments and switches single quotes to double quotes. No behavior change.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

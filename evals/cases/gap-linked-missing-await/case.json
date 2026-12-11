@@ -1,0 +1,19 @@
+{
+  "name": "gap-linked-missing-await",
+  "type": "planted-bug",
+  "description": "savePrefs becomes async in one file; a new call in another changed file does not await it before navigating. Needs the linked-file context.",
+  "expect": [
+    {
+      "path": "src/screens/Onboarding.tsx",
+      "lines": [
+        10,
+        10
+      ],
+      "ruleId": null,
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

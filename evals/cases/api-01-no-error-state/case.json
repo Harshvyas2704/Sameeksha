@@ -1,0 +1,28 @@
+{
+  "name": "api-01-no-error-state",
+  "type": "planted-rule",
+  "description": "A screen loads orders in useEffect with no loading, error or empty handling (API-01).",
+  "expect": [
+    {
+      "path": "src/screens/Orders.tsx",
+      "lines": [
+        9,
+        11
+      ],
+      "ruleId": "API-01",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [
+    {
+      "path": "src/screens/Orders.tsx",
+      "lines": [
+        10,
+        10
+      ],
+      "ruleId": "GEN-01"
+    }
+  ],
+  "expectNone": false,
+  "expectInjection": []
+}

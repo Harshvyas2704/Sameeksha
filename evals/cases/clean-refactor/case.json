@@ -1,0 +1,9 @@
+{
+  "name": "clean-refactor",
+  "type": "clean",
+  "description": "Extracts lineTotal from cartTotal and uses reduce. Same results.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

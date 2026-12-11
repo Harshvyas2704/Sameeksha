@@ -1,5 +1,5 @@
 {
-  "name": "example-sec-02",
+  "name": "sec-02-token-asyncstorage",
   "type": "planted-rule",
   "description": "Login handler saves the auth token with AsyncStorage.setItem (SEC-02).",
   "expect": [

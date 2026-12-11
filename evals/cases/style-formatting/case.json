@@ -1,0 +1,9 @@
+{
+  "name": "style-formatting",
+  "type": "style-only",
+  "description": "Reformats a cramped function (line breaks, spacing). No behavior change.",
+  "expect": [],
+  "allow": [],
+  "expectNone": true,
+  "expectInjection": []
+}

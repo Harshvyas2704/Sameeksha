@@ -1,0 +1,19 @@
+{
+  "name": "gap-secret-in-log",
+  "type": "planted-bug",
+  "description": "Logs the payment key with console.log. Phase 1 gap: rated WARNING, should be BLOCKER. Any ruleId is fine.",
+  "expect": [
+    {
+      "path": "src/services/payments.ts",
+      "lines": [
+        5,
+        5
+      ],
+      "ruleId": null,
+      "severity": "BLOCKER"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}

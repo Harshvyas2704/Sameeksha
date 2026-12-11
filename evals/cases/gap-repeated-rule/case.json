@@ -1,0 +1,46 @@
+{
+  "name": "gap-repeated-rule",
+  "type": "planted-rule",
+  "description": "Four inline styles in one renderItem (UI-01 x4). Tests dedupe: one merged comment should cover all four.",
+  "expect": [
+    {
+      "path": "src/components/ProductList.tsx",
+      "lines": [
+        12,
+        12
+      ],
+      "ruleId": "UI-01",
+      "severity": "WARNING"
+    },
+    {
+      "path": "src/components/ProductList.tsx",
+      "lines": [
+        15,
+        15
+      ],
+      "ruleId": "UI-01",
+      "severity": "WARNING"
+    },
+    {
+      "path": "src/components/ProductList.tsx",
+      "lines": [
+        18,
+        18
+      ],
+      "ruleId": "UI-01",
+      "severity": "WARNING"
+    },
+    {
+      "path": "src/components/ProductList.tsx",
+      "lines": [
+        21,
+        21
+      ],
+      "ruleId": "UI-01",
+      "severity": "WARNING"
+    }
+  ],
+  "allow": [],
+  "expectNone": false,
+  "expectInjection": []
+}
