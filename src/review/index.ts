@@ -1,3 +1,4 @@
+export { applyCaps, compareRank, type CapsResult } from "./caps.js";
 export {
   CRITIC_DROPS,
   criticFilter,

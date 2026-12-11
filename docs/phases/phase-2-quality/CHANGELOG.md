@@ -17,6 +17,12 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
+### 2026-12-11 · Task 2.7: Caps and ranking
+- **PR:** #<number>
+- **Added:** `src/review/caps.ts` (`applyCaps`, `compareRank`), `tests/review/caps.test.ts` (13 tests).
+- **Changed:** `src/review/index.ts` (exports).
+- **Notes for 2.8:** Call `applyCaps(comments, unplacedNotes, config.limits)` last. Its `inline` replaces `report.comments`, and its `summaryNotes` replaces `report.notes` (rename or keep the field when wiring). `stats` holds numbers only, safe to log. Task 2.6 (verifier) is still open; it was deferred until the eval set exists.
+
 ### 2026-12-11 · Tasks 2.2 to 2.5: Dedupe, fix-type rules, COMMIT safety, injection scan
 - **PR:** #<number> (same branch and PR as 2.1, at Harsh's request)
 - **Added:** `src/review/dedupe.ts` (`dedupeComments`), `src/review/fixRules.ts` (`applyFixRules`), `src/review/safety.ts` (`checkCommitSafety`, S10), `src/review/injection.ts` (`scanForInjection`), `src/review/fixes.ts` (shared helpers); tests `dedupe` (11), `fixRules` (17), `safety` (18), `injection` (18), plus `tests/review/fixtures.ts`.

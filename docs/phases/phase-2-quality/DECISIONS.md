@@ -75,3 +75,10 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** Each `+` line is lowercased, zero-width characters and apostrophes are removed, other non-alphanumeric runs become one space, and the phrases in `INJECTION_PHRASES` are matched as whole words. The result is one `InjectionWarning { path, line }` per line, with no phrase or line text. Phrases are only ones addressed to an AI (D8's examples plus variants); "you are now" and "do not report" were left out because ordinary UI text and comments contain them.
 - **Reason:** It catches `ignore_previous-instructions` and words split by zero-width characters. Known trade-off: code like `previous = instructions` also matches. That is rare, and the result is only a summary warning. camelCase (`previousInstructions`) is not split, so it does not match.
 - **Alternatives considered:** Matching raw text only (trivially bypassed); splitting camelCase (more false warnings on normal names).
+
+### P2-9 · BLOCKERs past the limit are chosen by the WARNING ranking; notes sorted by severity
+- **Date:** 2026-12-11
+- **Task:** 2.7
+- **Decision:** `applyCaps` ranks BLOCKERs with the same D4 order as WARNINGs (has ruleId, layer, fixType, then input order) when there are more than `maxBlockersInline`. Inline comments keep input order. `summaryNotes` = extra BLOCKERs and WARNINGs, NITPICKs and the unplaced comments, sorted most severe first, then input order. The limits come from the existing `config.limits.maxBlockersInline` / `maxWarningsInline`.
+- **Reason:** D4 ranks only WARNINGs, but the BLOCKER safety limit also needs an order, and the same order is the simplest to explain. Putting severity first in the notes makes a BLOCKER that missed its line visible at the top of the collapsed section.
+- **Alternatives considered:** Keeping the first 10 BLOCKERs in input order (depends on file order, not importance).
