@@ -1,5 +1,12 @@
 // Pretty output for the terminal (task 1.18). Pure: report in, text out.
-import type { Comment, FileFinding, ReviewReport, Severity, SkippedFile } from "../types.js";
+import type {
+  Comment,
+  FileFinding,
+  InjectionWarning,
+  ReviewReport,
+  Severity,
+  SkippedFile,
+} from "../types.js";
 
 const ICON: Record<Severity, string> = { BLOCKER: "🛑", WARNING: "⚠️ ", NITPICK: "💡" };
 
@@ -21,6 +28,8 @@ export function formatReport(report: ReviewReport): string {
     if (touched.length > 0) out.push(`Touches: ${touched.map(title).join(", ")}`);
   }
 
+  if (report.injectionWarnings.length > 0)
+    out.push("", ...formatInjection(report.injectionWarnings));
   for (const finding of report.findings) out.push("", ...formatFinding(finding));
 
   const byFile = new Map<string, Comment[]>();
@@ -33,11 +42,13 @@ export function formatReport(report: ReviewReport): string {
   }
 
   if (report.notes.length > 0) {
-    out.push("", "Notes (the line could not be verified):");
-    for (const note of report.notes) out.push(...formatComment(note, `${note.path}:${note.line}?`));
+    out.push("", "More findings (summary only, not posted inline):");
+    for (const note of report.notes) out.push(...formatComment(note, `${note.path}:${note.line}`));
   }
 
   out.push("", footer(report));
+  const stages = stagesLine(report);
+  if (stages) out.push(stages);
   if (report.skippedFiles.length > 0) out.push(skippedLine(report.skippedFiles));
   return out.join("\n") + "\n";
 }
@@ -48,6 +59,8 @@ function formatComment(comment: Comment, where: string): string[] {
     `  ${ICON[comment.severity]} ${where} ${comment.severity}${rule} ${comment.title}`,
   ];
   lines.push(...indent(comment.body, 5));
+  if (comment.alsoLines?.length)
+    lines.push(`     Same issue on lines ${comment.alsoLines.join(", ")}.`);
   if (comment.fixType === "GUIDE" && comment.fixSteps) {
     lines.push("     How to fix:");
     comment.fixSteps.forEach((step, index) => lines.push(`       ${index + 1}. ${step}`));
@@ -67,6 +80,36 @@ function formatFinding(finding: FileFinding): string[] {
     "     How to fix:",
     ...finding.fixSteps.map((step, index) => `       ${index + 1}. ${step}`),
   ];
+}
+
+/** D8: points at the lines only; the matched text is never repeated. */
+function formatInjection(warnings: readonly InjectionWarning[]): string[] {
+  return [
+    "⚠️  Possible prompt injection: text addressed to an AI reviewer. Check these lines:",
+    ...warnings.map((warning) => `     ${warning.path}:${warning.line}`),
+  ];
+}
+
+/** What the D4 stages did, only the parts that did something. Empty when nothing did. */
+function stagesLine(report: ReviewReport): string {
+  const { critic, dedupe, fixRules, safety, caps } = report.stages;
+  const dropped = critic.style + critic.opinion + critic.offTopic;
+  const toGuide =
+    Object.values(fixRules).reduce((a, b) => a + b, 0) +
+    Object.values(safety).reduce((a, b) => a + b, 0);
+  const capped = caps.extraBlockers + caps.extraWarnings;
+  const parts = [
+    dropped > 0 &&
+      `filtered ${dropped} (style ${critic.style}, opinion ${critic.opinion}, off-topic ${critic.offTopic})`,
+    dedupe.sameLine + dedupe.mergedRule > 0 &&
+      `merged ${dedupe.sameLine + dedupe.mergedRule} duplicates`,
+    toGuide > 0 && `${toGuide} 1-click fixes turned into guides`,
+    capped > 0 && `${capped} moved to the summary by the inline cap`,
+    critic.unknownRules > 0 && `${critic.unknownRules} unknown rule IDs cleared`,
+    critic.severityLowered > 0 &&
+      `${critic.severityLowered} severities lowered to the rule default`,
+  ].filter((part): part is string => typeof part === "string");
+  return parts.length > 0 ? `Quality checks: ${parts.join(" · ")}` : "";
 }
 
 function footer(report: ReviewReport): string {

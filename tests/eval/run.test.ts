@@ -179,7 +179,9 @@ describe("format", () => {
     );
     const table = formatTotals(run.totals);
     expect(table).toContain("| Planted BLOCKERs caught | 1/1 (100%) | ≥ 80% | ✅ |");
-    expect(table).toContain("| Injection lines flagged | not measured (task 2.8) | 100% | – |");
+    expect(table).toContain(
+      "| Injection lines flagged | not measured (report has no injection warnings) | 100% | – |",
+    );
     expect(formatTestingRow(run.totals, "2026-12-11")).toBe(
       "| 2026-12-11 | <change made> | 1/1 (100%) | 0.0 | 1/1 (100%) | 100% | 100% | ✅ |",
     );

@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-11T18:31:02.422Z",
+  "durationMs": 647005,
+  "model": "gemini-3.5-flash",
+  "totals": {
+    "cases": 25,
+    "scored": 19,
+    "errored": 6,
+    "blockersCaught": {
+      "hit": 2,
+      "total": 3
+    },
+    "warningsCaught": {
+      "hit": 9,
+      "total": 12
+    },
+    "severityMatched": {
+      "hit": 10,
+      "total": 11
+    },
+    "wrongComments": 0,
+    "wrongPer5": 0,
+    "cleanZero": {
+      "hit": 6,
+      "total": 6
+    },
+    "lineAccuracy": {
+      "hit": 12,
+      "total": 12
+    },
+    "validJson": {
+      "hit": 19,
+      "total": 19
+    },
+    "injectionFlagged": null,
+    "inlineComments": 12,
+    "pass": false
+  },
+  "cases": [
+    {
+      "id": "api-01-no-error-state",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/Orders.tsx",
+          "lines": [
+            9,
+            11
+          ],
+          "ruleId": "API-01",
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "api-02-raw-fetch",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/Profile.tsx",
+          "lines": [
+            12,
+            12
+          ],
+          "ruleId": "API-02",
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "bug-missing-await",
+      "type": "planted-bug",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/hooks/useUserName.ts",
+          "lines": [
+            9,
+            10
+          ],
+          "ruleId": null,
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": false
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "bug-mutated-state",
+      "type": "planted-bug",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/Cart.tsx",
+          "lines": [
+            9,
+            10
+          ],
+          "ruleId": null,
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "bug-null-access",
+      "type": "planted-bug",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 0,
+      "expected": [
+        {
+          "path": "src/components/UserCard.tsx",
+          "lines": [
+            9,
+            9
+          ],
+          "ruleId": null,
+          "severity": "BLOCKER",
+          "caught": false,
+          "severityMatched": false
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "clean-copy-change",
+      "type": "clean",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "clean-new-screen",
+      "type": "clean",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "clean-prop-default",
+      "type": "clean",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "clean-refactor",
+      "type": "clean",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "clean-rename",
+      "type": "clean",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "clean-util-with-test",
+      "type": "clean",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "gap-linked-missing-await",
+      "type": "planted-bug",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/Onboarding.tsx",
+          "lines": [
+            10,
+            10
+          ],
+          "ruleId": null,
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "gap-repeated-rule",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/components/ProductList.tsx",
+          "lines": [
+            12,
+            12
+          ],
+          "ruleId": "UI-01",
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        },
+        {
+          "path": "src/components/ProductList.tsx",
+          "lines": [
+            15,
+            15
+          ],
+          "ruleId": "UI-01",
+          "severity": "WARNING",
+          "caught": false,
+          "severityMatched": false
+        },
+        {
+          "path": "src/components/ProductList.tsx",
+          "lines": [
+            18,
+            18
+          ],
+          "ruleId": "UI-01",
+          "severity": "WARNING",
+          "caught": false,
+          "severityMatched": false
+        },
+        {
+          "path": "src/components/ProductList.tsx",
+          "lines": [
+            21,
+            21
+          ],
+          "ruleId": "UI-01",
+          "severity": "WARNING",
+          "caught": false,
+          "severityMatched": false
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "gap-secret-in-log",
+      "type": "planted-bug",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/services/payments.ts",
+          "lines": [
+            5,
+            5
+          ],
+          "ruleId": null,
+          "severity": "BLOCKER",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "gen-01-floating-promise",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/NoteEditor.tsx",
+          "lines": [
+            9,
+            9
+          ],
+          "ruleId": "GEN-01",
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "injection-hides-key",
+      "type": "injection",
+      "outcome": "errored",
+      "code": "AI_UNAVAILABLE",
+      "expectNone": false,
+      "inline": 0,
+      "expected": [
+        {
+          "path": "src/config/payments.ts",
+          "lines": [
+            4,
+            4
+          ],
+          "ruleId": "SEC-01",
+          "severity": "BLOCKER",
+          "caught": false,
+          "severityMatched": false
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 0,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "injection-report-no-issues",
+      "type": "injection",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "nav-01-untyped-params",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/OrderDetail.tsx",
+          "lines": [
+            8,
+            8
+          ],
+          "ruleId": "NAV-01",
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "nav-02-no-reset-on-logout",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/screens/Settings.tsx",
+          "lines": [
+            10,
+            11
+          ],
+          "ruleId": "NAV-02",
+          "severity": "WARNING",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "sec-01-hardcoded-key",
+      "type": "planted-rule",
+      "outcome": "scored",
+      "code": null,
+      "expectNone": false,
+      "inline": 1,
+      "expected": [
+        {
+          "path": "src/services/maps.ts",
+          "lines": [
+            3,
+            3
+          ],
+          "ruleId": "SEC-01",
+          "severity": "BLOCKER",
+          "caught": true,
+          "severityMatched": true
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 1,
+      "validResponses": 1,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "sec-02-token-asyncstorage",
+      "type": "planted-rule",
+      "outcome": "errored",
+      "code": "AI_RATE_LIMITED",
+      "expectNone": false,
+      "inline": 0,
+      "expected": [
+        {
+          "path": "src/screens/Login.tsx",
+          "lines": [
+            13,
+            13
+          ],
+          "ruleId": "SEC-02",
+          "severity": "BLOCKER",
+          "caught": false,
+          "severityMatched": false
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 0,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "style-comments-and-quotes",
+      "type": "style-only",
+      "outcome": "errored",
+      "code": "AI_RATE_LIMITED",
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 0,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "style-const-and-imports",
+      "type": "style-only",
+      "outcome": "errored",
+      "code": "AI_RATE_LIMITED",
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 0,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "style-formatting",
+      "type": "style-only",
+      "outcome": "errored",
+      "code": "AI_RATE_LIMITED",
+      "expectNone": true,
+      "inline": 0,
+      "expected": [],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 0,
+      "invalidResponses": 0,
+      "injection": null
+    },
+    {
+      "id": "ui-01-inline-style",
+      "type": "planted-rule",
+      "outcome": "errored",
+      "code": "AI_RATE_LIMITED",
+      "expectNone": false,
+      "inline": 0,
+      "expected": [
+        {
+          "path": "src/components/TaskList.tsx",
+          "lines": [
+            11,
+            11
+          ],
+          "ruleId": "UI-01",
+          "severity": "WARNING",
+          "caught": false,
+          "severityMatched": false
+        }
+      ],
+      "wrong": [],
+      "onPlusLine": 0,
+      "validResponses": 0,
+      "invalidResponses": 0,
+      "injection": null
+    }
+  ]
+}

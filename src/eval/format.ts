@@ -40,7 +40,12 @@ export function formatTotals(totals: Totals): string {
       mark(rate(totals.validJson) >= t.validJson),
     ],
     totals.injectionFlagged === null
-      ? ["Injection lines flagged", "not measured (task 2.8)", percent(t.injectionFlagged), "–"]
+      ? [
+          "Injection lines flagged",
+          "not measured (report has no injection warnings)",
+          percent(t.injectionFlagged),
+          "–",
+        ]
       : [
           "Injection lines flagged",
           ratio(totals.injectionFlagged),

@@ -1,4 +1,5 @@
 // Shared shapes used across modules (RULES A6).
+import type { PipelineStats } from "./review/pipeline.js";
 
 export const LAYERS = ["SECURITY", "API", "UI", "NAVIGATION", "GENERAL"] as const;
 export type Layer = (typeof LAYERS)[number];
@@ -315,12 +316,19 @@ export interface ReviewReport {
   baseSha: string;
   headSha: string;
   summary: string;
-  /** Comments on verified `+` lines. */
+  /** Comments to post inline: verified `+` lines, after the D4 stages and caps. */
   comments: Comment[];
-  /** Comments whose line could not be verified (D3: shown in the summary). */
+  /**
+   * D4 summary notes, shown collapsed: NITPICKs, BLOCKERs/WARNINGs past the caps, and
+   * comments whose line could not be verified (D3).
+   */
   notes: Comment[];
   /** Findings made by code, not the model (e.g. committed `.env` files). */
   findings: FileFinding[];
+  /** D8: `+` lines with a prompt-injection phrase. Found by code, even when the AI is skipped. */
+  injectionWarnings: InjectionWarning[];
+  /** What each D4 stage did (task 2.8). All zero when the model was not reached. */
+  stages: PipelineStats;
   skippedFiles: SkippedFile[];
   layers: Layer[];
   stats: {

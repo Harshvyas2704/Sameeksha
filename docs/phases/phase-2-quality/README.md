@@ -26,7 +26,7 @@ D4 (critic, verifier, caps, fix rules), D8 (injection, COMMIT safety), D9 (eval 
 ### Second opinion and caps
 - [ ] **2.6 Verifier pass.** For BLOCKERs and `ruleId: null` comments only: short second call ("Is this correct? yes/no + one-line reason") through `ReviewProvider`. Drop "no". Configurable (`verifier: true`). Failure of the verifier keeps the comment (fail open for display, never crash).
 - [x] **2.7 Caps and ranking** (`src/review/caps.ts`). All BLOCKERs (limit 10), top 3 WARNINGs by ruleId → layer → fixType. Everything else into `summaryNotes`.
-- [ ] **2.8 Pipeline wiring.** CLI runs: provider → zod → line mapping → critic → dedupe → fix rules → safety → verifier → caps. Prints counts per stage.
+- [x] **2.8 Pipeline wiring.** CLI runs: provider → zod → line mapping → critic → dedupe → fix rules → safety → verifier → caps. Prints counts per stage. *(Verifier slot reserved; 2.6 plugs in when approved.)*
 
 ### Evals
 - [x] **2.9 Eval case format** (`evals/README.md`). Each case: a tiny repo snapshot (base + head files), `ai-rules.md`, and `expected.json` (must-find findings with path/line range/rule or "none").

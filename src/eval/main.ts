@@ -90,7 +90,11 @@ async function main(): Promise<number> {
         progress: (text) => process.stdout.write(`${text}\n`),
       },
     );
-    const date = new Date().toISOString().slice(0, 10);
+    // Local date, like the results file name (toISOString would give the UTC date).
+    const now = new Date();
+    const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((part) => String(part).padStart(2, "0"))
+      .join("-");
     const t = run.totals;
     process.stdout.write(
       [

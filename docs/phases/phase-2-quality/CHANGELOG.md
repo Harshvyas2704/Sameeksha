@@ -17,8 +17,14 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
-### 2026-12-11 · Task 2.11: Scoring script (`npm run eval`)
+### 2026-12-12 · Task 2.8: Pipeline wiring
 - **PR:** #<number>
+- **Added:** `src/review/pipeline.ts` (`refineComments`: critic → dedupe → fix rules → safety → [verifier slot] → caps, with `PipelineStats`); `tests/review/pipeline.test.ts` (8), `tests/cli/print.test.ts` (5, the printer had no tests before); 2 new tests in `tests/review/run.test.ts`; baseline eval result `evals/results/2026-12-12-0001-02.json`.
+- **Changed:** `src/review/run.ts` (collects every batch's comments, refines them once, also for partial runs; runs the injection scan on reviewable files before the AI call; logs one line per stage); `src/types.ts` (`ReviewReport.injectionWarnings`, `ReviewReport.stages`, `notes` now = D4 summary notes); `src/cli/print.ts` (injection section, "Same issue on lines …", "More findings" heading, "Quality checks" line); `src/eval/main.ts` (TESTING row uses the local date, not UTC); `src/eval/format.ts`, `src/eval/score.ts` (wording); `tests/cli/index.test.ts` (fixture had no fix, so the critic now drops it as an opinion).
+- **Notes:** Task 2.6 (verifier) plugs into the marked slot in `refineComments`, before caps. The eval now measures injection, since every report has `injectionWarnings`.
+
+### 2026-12-11 · Task 2.11: Scoring script (`npm run eval`)
+- **PR:** #24
 - **Added:** `src/eval/` with `caseFile.ts` (zod `CaseSchema`, `listCaseIds`, `loadCase`), `buildCase.ts` (temp case repo), `score.ts` (report subset schema, matching, `scoreCase`, `totalsOf`), `format.ts` (score table, per-case misses/wrong, TESTING.md row), `run.ts` (`runEval` with injected CLI) and `main.ts` (entry); tests `tests/eval/score.test.ts` (30) and `tests/eval/run.test.ts` (9). `npm run eval` script; `EVAL` constants in `src/config/defaults.ts`.
 - **Changed:** `tests/evals/cases.test.ts` now uses the shared schema and builder; `evals/README.md` (usage, result file name, errored codes); root `README.md` (command); CHANGELOG PR numbers for #22 and #23.
 - **Notes:** Injection scoring shows "not measured" until 2.8 puts `injectionWarnings` on the JSON report (the field name the scorer reads). The first real run measures the Phase 1 pipeline, since the critic, dedupe, fix rules, safety and caps are not wired in yet: record it as the baseline.
