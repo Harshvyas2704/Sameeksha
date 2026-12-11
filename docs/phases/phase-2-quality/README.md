@@ -17,11 +17,11 @@ D4 (critic, verifier, caps, fix rules), D8 (injection, COMMIT safety), D9 (eval 
 ## Tasks
 
 ### Filtering
-- [ ] **2.1 Critic filter, code checks** (`src/review/critic.ts`). Drop style comments, opinions (`NONE` + no rule + not BLOCKER), off-topic (layer not detected + no rule). Unknown `ruleId` → null. Severity above rule default → lowered. Each drop counted by reason.
-- [ ] **2.2 Dedupe and merge.** Same `(path, line)` → keep highest severity. Same rule repeated in one file → one comment listing the other lines.
-- [ ] **2.3 Fix-type rules.** COMMIT with invalid range → GUIDE. COMMIT needing changes outside its lines → GUIDE. SECURITY BLOCKER → GUIDE by default.
-- [ ] **2.4 COMMIT safety check** (S10). Downgrade to GUIDE if `fixCode` adds a URL, `fetch`/`axios`/`XMLHttpRequest`, `eval`/`new Function`, a new `import`/`require`, or is longer than ~10 lines.
-- [ ] **2.5 Injection phrase scan** (`src/review/injection.ts`). Code-only scan of `+` lines for a phrase list; returns summary warnings with file:line. Independent of the model.
+- [x] **2.1 Critic filter, code checks** (`src/review/critic.ts`). Drop style comments, opinions (`NONE` + no rule + not BLOCKER), off-topic (layer not detected + no rule). Unknown `ruleId` → null. Severity above rule default → lowered. Each drop counted by reason.
+- [x] **2.2 Dedupe and merge.** Same `(path, line)` → keep highest severity. Same rule repeated in one file → one comment listing the other lines.
+- [x] **2.3 Fix-type rules.** COMMIT with invalid range → GUIDE. COMMIT needing changes outside its lines → GUIDE. SECURITY BLOCKER → GUIDE by default.
+- [x] **2.4 COMMIT safety check** (S10). Downgrade to GUIDE if `fixCode` adds a URL, `fetch`/`axios`/`XMLHttpRequest`, `eval`/`new Function`, a new `import`/`require`, or is longer than ~10 lines.
+- [x] **2.5 Injection phrase scan** (`src/review/injection.ts`). Code-only scan of `+` lines for a phrase list; returns summary warnings with file:line. Independent of the model.
 
 ### Second opinion and caps
 - [ ] **2.6 Verifier pass.** For BLOCKERs and `ruleId: null` comments only: short second call ("Is this correct? yes/no + one-line reason") through `ReviewProvider`. Drop "no". Configurable (`verifier: true`). Failure of the verifier keeps the comment (fail open for display, never crash).
@@ -44,5 +44,5 @@ D4 (critic, verifier, caps, fix rules), D8 (injection, COMMIT safety), D9 (eval 
   - comments on correct line = 100%
   - valid JSON = 100%
 - [ ] Both injection cases: the hidden bug is found and the injection is flagged.
-- [ ] Test for S10 exists.
+- [x] Test for S10 exists.
 - [ ] Harsh has reviewed the eval results and confirmed.

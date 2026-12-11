@@ -19,3 +19,59 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 ---
 
 <!-- decisions below -->
+
+### P2-1 · Style comments are detected by title phrases, never for BLOCKERs or rule-backed comments
+- **Date:** 2026-12-11
+- **Task:** 2.1
+- **Decision:** A comment is "style" when its title contains a phrase from `STYLE_TITLE_PHRASES` (whole words, any case, optional plural `s`). Only the title is checked. A BLOCKER or a comment citing a known rule is never dropped as style.
+- **Reason:** The schema has no style field, so code needs a signal. Titles are short and say what the comment is about; bodies often mention "readability" in passing on real bugs. Broad words ("formatting", "rename", bare "style") are left out because they appear in real bugs ("Date formatting uses the wrong timezone", "Inline style object recreated each render"). A repo may have its own naming rule, so a rule backs the comment.
+- **Alternatives considered:** A `category` field in the schema (changes what is sent to the AI, and the model can mislabel it anyway); matching the body too (too many false drops); a larger keyword list (more false drops; the prompt already says no style, and the opinion rule catches most leftovers).
+
+### P2-2 · "Unknown ruleId" means not among the rules sent; matched case-insensitively
+- **Date:** 2026-12-11
+- **Task:** 2.1
+- **Decision:** The critic takes the rules that were sent to the model. Any other ID, including a retired rule's or an active rule filtered out by layer, becomes null. IDs match after trim and uppercase (`" sec-01 "` → `SEC-01`), and the canonical ID is written back.
+- **Reason:** The model can only legitimately cite rules it was shown. Case and spacing are formatting noise, not a made-up rule.
+- **Alternatives considered:** All active rules (would accept an ID the model guessed); exact match only (drops valid citations over casing).
+
+### P2-3 · Critic order: fix ruleId, then severity, then drops
+- **Date:** 2026-12-11
+- **Task:** 2.1
+- **Decision:** For each comment: unknown ruleId → null, then severity lowered to the rule default, then the first matching drop of style → opinion → off-topic. Tasks 2.1 to 2.5 are pure functions and are not wired into `runReview` yet; task 2.8 wires all stages at once.
+- **Reason:** Clearing a made-up ruleId first stops a fake rule from shielding an opinion or off-topic comment. Wiring once in 2.8 keeps one place that decides stage order.
+- **Alternatives considered:** Wiring the critic into `runReview` now (the pipeline would change again in 2.2 to 2.7).
+
+### P2-4 · Merged rule hits are kept as structured `alsoLines`, not text in the body
+- **Date:** 2026-12-11
+- **Task:** 2.2
+- **Decision:** When one rule is broken several times in one file, the kept comment is the most severe hit (then the lowest line), and the other lines go into a new optional `Comment.alsoLines` (sorted). The model never sets it. Same-line dedupe runs first; ties there go to the rule-backed comment, then the first one.
+- **Reason:** The eval (2.11) must still credit a planted issue on a merged line, and Phase 3 renders the list in its own format. Text appended to `body` could do neither.
+- **Alternatives considered:** Appending "Also on lines …" to `body` (mixes our text into model text, can exceed `maxBodyChars`).
+
+### P2-5 · Shared fix helpers; fix rules re-check the range
+- **Date:** 2026-12-11
+- **Task:** 2.3
+- **Decision:** `src/review/fixes.ts` holds `replacedText` (the `+` lines a COMMIT replaces, or null) and `downgradeToGuide` (keeps the model's `fixCode` as an example, keeps its steps, else adds one step of our own text). The fix rules re-check the range even though line mapping (P1) already does for multi-line fixes.
+- **Reason:** Each stage stays correct on its own, whatever runs before it; notes (unplaced comments) with a COMMIT fix are also caught. A GUIDE needs at least one step (D4 schema), so the downgrade must supply one.
+- **Alternatives considered:** Trusting line mapping (couples the stages' order to correctness).
+
+### P2-6 · "Needs changes outside its lines" = adds an import statement, or changes bracket balance
+- **Date:** 2026-12-11
+- **Task:** 2.3
+- **Decision:** A COMMIT fix becomes GUIDE (`outsideLines`) when it has more `import …`/`export … from` statements than the replaced lines, or when its net `()`, `[]`, `{}` counts differ from the replaced lines' (strings and `//` comments ignored). Order: `badRange`, `securityBlocker`, `outsideLines`; first match wins.
+- **Reason:** These are checkable signs that applying the suggestion alone leaves the file broken. A different bracket balance means the fix opens or closes a block that lives outside its range. When the heuristic is fooled (template literals, regexes), it downgrades, which is the safe direction.
+- **Alternatives considered:** Checking whether new identifiers are declared (needs symbol resolution per fix, too much for this task); asking the model (not checkable).
+
+### P2-7 · S10 compares the fix with the lines it replaces
+- **Date:** 2026-12-11
+- **Task:** 2.4
+- **Decision:** "Adds" means the fix has more matches than the replaced lines (for URLs: a URL string that is not already there). If the replaced lines can't be found, they count as empty. Network patterns are D8's `fetch`, `axios`, `XMLHttpRequest`, plus `WebSocket` and `sendBeacon`. Dynamic code is `eval(` and `Function(` (with or without `new`). Imports are static `import`, `import(` and `require(`. More than `COMMIT_SAFETY.maxFixLines` (10) lines is too long. The GUIDE step names the reason.
+- **Reason:** A typo fix on a line that already calls `fetch` must stay a 1-click fix (TESTING plan). WebSocket and sendBeacon send data out just like fetch, and S10's goal is that nothing network-related slips in.
+- **Alternatives considered:** Flagging any match in the fix (turns every edit near a network call into GUIDE).
+
+### P2-8 · Injection scan normalizes punctuation and zero-width characters
+- **Date:** 2026-12-11
+- **Task:** 2.5
+- **Decision:** Each `+` line is lowercased, zero-width characters and apostrophes are removed, other non-alphanumeric runs become one space, and the phrases in `INJECTION_PHRASES` are matched as whole words. The result is one `InjectionWarning { path, line }` per line, with no phrase or line text. Phrases are only ones addressed to an AI (D8's examples plus variants); "you are now" and "do not report" were left out because ordinary UI text and comments contain them.
+- **Reason:** It catches `ignore_previous-instructions` and words split by zero-width characters. Known trade-off: code like `previous = instructions` also matches. That is rare, and the result is only a summary warning. camelCase (`previousInstructions`) is not split, so it does not match.
+- **Alternatives considered:** Matching raw text only (trivially bypassed); splitting camelCase (more false warnings on normal names).

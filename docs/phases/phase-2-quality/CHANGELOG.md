@@ -16,3 +16,15 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 ---
 
 <!-- entries below -->
+
+### 2026-12-11 · Tasks 2.2 to 2.5: Dedupe, fix-type rules, COMMIT safety, injection scan
+- **PR:** #<number> (same branch and PR as 2.1, at Harsh's request)
+- **Added:** `src/review/dedupe.ts` (`dedupeComments`), `src/review/fixRules.ts` (`applyFixRules`), `src/review/safety.ts` (`checkCommitSafety`, S10), `src/review/injection.ts` (`scanForInjection`), `src/review/fixes.ts` (shared helpers); tests `dedupe` (11), `fixRules` (17), `safety` (18), `injection` (18), plus `tests/review/fixtures.ts`.
+- **Changed:** `src/types.ts` (`SEVERITY_RANK`, `Comment.alsoLines`, `InjectionWarning`), `src/config/defaults.ts` (`COMMIT_SAFETY`, `INJECTION_PHRASES`), `src/review/critic.ts` (uses the shared `SEVERITY_RANK`), `src/review/index.ts` (exports), `tests/review/critic.test.ts` (uses the shared fixtures).
+- **Notes for 2.8:** Run order: critic → dedupe → fix rules → safety, each taking and returning plain comments with counts by fixed reason names (safe to log, S1). `applyFixRules` and `checkCommitSafety` need the reviewable `ChangedFile[]`. `scanForInjection(reviewable)` runs on the diff, even when the AI is skipped; its warnings need a place on `ReviewReport` and in the CLI output. The CLI and Phase 3 renderer should show `alsoLines`.
+
+### 2026-12-11 · Task 2.1: Critic filter, code checks
+- **PR:** #<number>
+- **Added:** `src/review/critic.ts` (`criticFilter`, `CRITIC_DROPS`), `tests/review/critic.test.ts` (31 tests).
+- **Changed:** `src/config/defaults.ts` (`STYLE_TITLE_PHRASES`), `src/review/index.ts` (exports).
+- **Notes:** Pure function, not yet called by `runReview`; task 2.8 wires it after line mapping and should run it on both `comments` and `notes`, passing `selection.rules` and `selection.layers`. It returns drop counts by reason (`style`, `opinion`, `offTopic`) plus `unknownRules` and `severityLowered`, all safe to log as numbers (S1). D4 drops a no-rule BLOCKER on an undetected layer as off-topic; watch for this in the eval (2.12).

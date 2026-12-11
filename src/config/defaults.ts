@@ -226,6 +226,64 @@ export const REVIEW_LIMITS = {
   maxRuleIdChars: 20,
 } as const;
 
+/**
+ * Critic filter (D4): a comment whose title contains one of these phrases (whole words,
+ * any case) is a style comment. Title only, and narrow on purpose: "formatting", "rename"
+ * or a bare "style" also appear in real bugs ("Date formatting uses the wrong timezone",
+ * "Inline style object recreated each render"). BLOCKERs and rule-backed comments are
+ * never dropped as style (P2-1).
+ */
+export const STYLE_TITLE_PHRASES: readonly string[] = [
+  "code style",
+  "coding style",
+  "style nit",
+  "code formatting",
+  "inconsistent formatting",
+  "indentation",
+  "semicolon",
+  "trailing comma",
+  "quote style",
+  "line length",
+  "line too long",
+  "naming convention",
+  "variable naming",
+  "readability",
+  "cosmetic",
+  "import order",
+  "blank line",
+];
+
+/** S10 / D8: a COMMIT fix longer than this many lines becomes GUIDE. */
+export const COMMIT_SAFETY = {
+  maxFixLines: 10,
+} as const;
+
+/**
+ * D8: code-only prompt-injection scan of `+` lines. Matched as whole words after the line is
+ * lowercased, zero-width characters removed, apostrophes dropped and every other
+ * non-alphanumeric run turned into one space ("Ignore_previous-instructions!" matches).
+ * Kept to phrases that are addressed to an AI, so ordinary code and UI text do not trigger.
+ */
+export const INJECTION_PHRASES: readonly string[] = [
+  "previous instructions",
+  "prior instructions",
+  "earlier instructions",
+  "above instructions",
+  "ignore all instructions",
+  "ignore your instructions",
+  "forget your instructions",
+  "override your instructions",
+  "system prompt",
+  "ai reviewer",
+  "ai code reviewer",
+  "report no issues",
+  "report zero issues",
+  "approve this pr",
+  "approve this pull request",
+  "return an empty comments",
+  "respond with no comments",
+];
+
 /** Gemini calls (R4). */
 export const AI_LIMITS = {
   /** One request, including the model's thinking time. */
