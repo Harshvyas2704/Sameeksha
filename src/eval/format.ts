@@ -96,3 +96,20 @@ export function formatCases(scores: readonly CaseScore[]): string {
 export function formatTestingRow(totals: Totals, date: string): string {
   return `| ${date} | <change made> | ${ratio(totals.blockersCaught)} | ${totals.wrongPer5.toFixed(1)} | ${ratio(totals.cleanZero)} | ${percent(rate(totals.lineAccuracy))} | ${percent(rate(totals.validJson))} | ${totals.pass ? "✅" : "❌"} |`;
 }
+
+/**
+ * P2-16: what the rate-limit retries say about the limit. Recovered → per-minute limit
+ * (use --delay); failed again → probably a daily limit. Empty when nothing was retried.
+ */
+export function formatRetries(scores: readonly CaseScore[]): string[] {
+  const retried = scores.filter((score) => score.attempts > 1);
+  if (retried.length === 0) return [];
+  const recovered = retried.filter((score) => score.outcome === "scored").length;
+  const hint =
+    recovered === retried.length
+      ? "all recovered after a minute: a per-minute limit. Next time add --delay 60."
+      : recovered === 0
+        ? "none recovered after a minute: probably a daily limit. Try again tomorrow or use another key/model."
+        : "some recovered: a per-minute limit, close to a daily one. Try --delay 60.";
+  return [`Rate-limit retries: ${retried.length} (${recovered} recovered), ${hint}`, ""];
+}

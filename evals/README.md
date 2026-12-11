@@ -7,11 +7,12 @@ export GEMINI_API_KEY=...                                  # needed: every case 
 npm run eval                                               # all cases
 npm run eval -- --case sec-01-hardcoded-key,clean-rename   # only these cases
 npm run eval -- --model gemini-2.5-flash                   # another model for every case
+npm run eval -- --delay 60                                 # wait 60 s between cases (per-minute limits)
 ```
 
 The script lives in `src/eval/` (tested like the rest of the code) and is bundled to `dist/eval.js`.
 
-Every case makes one real Gemini call (two once the verifier exists), so a full run of ~25 cases uses ~25 to 50 requests. Mind the rate limits of your key.
+Every case makes one real Gemini call (two once the verifier exists), so a full run of ~25 cases uses ~25 to 50 requests. Mind the rate limits of your key. A case that ends with `AI_RATE_LIMITED` is retried once after 60 seconds; the run then says whether the retries recovered (a per-minute limit: use `--delay`) or not (probably a daily limit).
 
 ## Case layout
 

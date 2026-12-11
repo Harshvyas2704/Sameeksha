@@ -1,6 +1,7 @@
 // One eval run over the case set (D9, task 2.11). The CLI is injected, so tests use a fake.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { EVAL } from "../config/defaults.js";
 import { getChangedFiles } from "../git/diff.js";
 import { buildCaseRepo, CASE_BASE_REF, CASE_HEAD_REF } from "./buildCase.js";
 import { listCaseIds, loadCase } from "./caseFile.js";
@@ -20,6 +21,8 @@ export interface EvalOptions {
   caseIds?: readonly string[];
   /** Passed to the CLI as `--model`. Default: the case's config (DEFAULT_CONFIG.model). */
   model?: string;
+  /** Wait between cases (not after the last), for per-minute rate limits. Default 0. */
+  delaySeconds?: number;
 }
 
 export interface CliResult {
@@ -32,6 +35,7 @@ export interface EvalDeps {
   runCli(repoDir: string, args: readonly string[]): Promise<CliResult>;
   now(): Date;
   progress(text: string): void;
+  sleep(ms: number): Promise<void>;
 }
 
 export interface EvalRun {
@@ -60,9 +64,19 @@ export async function runEval(options: EvalOptions, deps: EvalDeps): Promise<Eva
 
   const startedAt = deps.now();
   const scores: CaseScore[] = [];
+  const delayMs = (options.delaySeconds ?? 0) * 1000;
   for (const [index, evalCase] of cases.entries()) {
+    if (index > 0 && delayMs > 0) await deps.sleep(delayMs);
     const caseStart = deps.now().getTime();
-    const score = await runCase(options, deps, evalCase);
+    let score = await runCase(options, deps, evalCase);
+    // P2-16: one retry after a minute tells a per-minute limit (recovers) from a daily one.
+    if (score.outcome === "errored" && score.code === "AI_RATE_LIMITED") {
+      deps.progress(
+        `[${index + 1}/${cases.length}] ${evalCase.name}: rate limited, retrying once in ${EVAL.rateLimitRetryMs / 1000}s`,
+      );
+      await deps.sleep(EVAL.rateLimitRetryMs);
+      score = { ...(await runCase(options, deps, evalCase)), attempts: 2 };
+    }
     scores.push(score);
     const seconds = Math.round((deps.now().getTime() - caseStart) / 1000);
     deps.progress(`[${index + 1}/${cases.length}] ${summary(score)} (${seconds}s)`);

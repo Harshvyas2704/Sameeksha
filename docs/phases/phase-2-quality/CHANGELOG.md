@@ -17,8 +17,14 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
-### 2026-12-12 · Task 2.8: Pipeline wiring
+### 2026-12-12 · Eval: rate-limit handling (supports 2.12)
 - **PR:** #<number>
+- **Added:** `src/eval/args.ts` (`parseEvalArgs`, `EVAL_USAGE`, new `--delay <seconds>`); `tests/eval/args.test.ts` (12); 4 rate-limit tests in `tests/eval/run.test.ts`.
+- **Changed:** `src/eval/run.ts` (waits `delaySeconds` between cases; retries a case that ends with `AI_RATE_LIMITED` once after 60 s; `EvalDeps.sleep`); `src/eval/score.ts` (`CaseScore.attempts`); `src/eval/format.ts` (`formatRetries`: says whether retries recovered); `src/eval/main.ts` (uses `parseEvalArgs`); `src/config/defaults.ts` (`EVAL.rateLimitRetryMs`, `EVAL.maxDelaySeconds`); `evals/README.md`.
+- **Notes:** No extra AI calls on a normal run; a retry costs one call only after a 429. Nothing sent to the AI changed.
+
+### 2026-12-12 · Task 2.8: Pipeline wiring
+- **PR:** #25
 - **Added:** `src/review/pipeline.ts` (`refineComments`: critic → dedupe → fix rules → safety → [verifier slot] → caps, with `PipelineStats`); `tests/review/pipeline.test.ts` (8), `tests/cli/print.test.ts` (5, the printer had no tests before); 2 new tests in `tests/review/run.test.ts`; baseline eval result `evals/results/2026-12-12-0001-02.json`.
 - **Changed:** `src/review/run.ts` (collects every batch's comments, refines them once, also for partial runs; runs the injection scan on reviewable files before the AI call; logs one line per stage); `src/types.ts` (`ReviewReport.injectionWarnings`, `ReviewReport.stages`, `notes` now = D4 summary notes); `src/cli/print.ts` (injection section, "Same issue on lines …", "More findings" heading, "Quality checks" line); `src/eval/main.ts` (TESTING row uses the local date, not UTC); `src/eval/format.ts`, `src/eval/score.ts` (wording); `tests/cli/index.test.ts` (fixture had no fix, so the critic now drops it as an opinion).
 - **Notes:** Task 2.6 (verifier) plugs into the marked slot in `refineComments`, before caps. The eval now measures injection, since every report has `injectionWarnings`.
