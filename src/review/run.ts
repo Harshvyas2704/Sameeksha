@@ -19,7 +19,9 @@ import { buildPrompt } from "../prompt/index.js";
 import { ProviderError, skipReason } from "../providers/errors.js";
 import { loadRules, selectRulesForChanges } from "../rules/index.js";
 import type { Comment, ReviewProvider, ReviewReport } from "../types.js";
+import { scanForInjection } from "./injection.js";
 import { mapCommentLines } from "./lineMap.js";
+import { emptyPipelineStats, refineComments, type PipelineStats } from "./pipeline.js";
 
 export const PR_TOO_LARGE_SUMMARY = "PR too large for full review, consider splitting.";
 
@@ -72,6 +74,9 @@ export async function runReview(options: RunReviewOptions): Promise<ReviewReport
     comments: [],
     notes: [],
     findings: env.findings,
+    // D8: code-only, so it is reported even when the AI is skipped or fooled.
+    injectionWarnings: scanForInjection(reviewable),
+    stages: emptyPipelineStats(),
     skippedFiles: [...filtered.skipped, ...env.skipped],
     layers: [],
     stats: {
@@ -85,6 +90,10 @@ export async function runReview(options: RunReviewOptions): Promise<ReviewReport
       headCheckedOut: checkedOut === headSha,
     },
   };
+
+  if (report.injectionWarnings.length > 0) {
+    log.warn("review.injection", { lines: report.injectionWarnings.length }, "INJECTION_PHRASE");
+  }
 
   if (reviewable.length === 0) {
     report.summary = "No reviewable changes.";
@@ -137,6 +146,9 @@ export async function runReview(options: RunReviewOptions): Promise<ReviewReport
   }
 
   const summaries: string[] = [];
+  const inline: Comment[] = [];
+  const unplaced: Comment[] = [];
+  let failure: ProviderError | null = null;
   for (const [index, batch] of plan.batches.entries()) {
     const prompt = buildPrompt({
       batch,
@@ -148,8 +160,8 @@ export async function runReview(options: RunReviewOptions): Promise<ReviewReport
     try {
       const review = await provider.review(prompt);
       const mapped = mapCommentLines(review.result.comments, reviewable);
-      report.comments.push(...mapped.inline);
-      report.notes.push(...mapped.notes);
+      inline.push(...mapped.inline);
+      unplaced.push(...mapped.notes);
       report.stats.droppedComments += review.droppedComments;
       report.stats.batchesReviewed++;
       if (review.result.summary) summaries.push(review.result.summary);
@@ -163,16 +175,40 @@ export async function runReview(options: RunReviewOptions): Promise<ReviewReport
     } catch (error) {
       if (!(error instanceof ProviderError)) throw error;
       // R1: keep what earlier batches found, stop calling a failing API.
-      report.summary = summaries.join("\n\n");
-      return skip(report, error, report.stats.batchesReviewed > 0 ? "partial" : "skipped");
+      failure = error;
+      break;
     }
   }
 
-  report.summary = summaries.join("\n\n");
+  // D4 stages run once over every batch's comments, also for a partial run.
+  const refined = refineComments({
+    inline,
+    unplaced,
+    rules: selection.rules,
+    layers: selection.layers,
+    files: reviewable,
+    limits: config.limits,
+  });
+  report.stages = refined.stats;
+  logStages(refined.stats);
   const order = new Map(reviewable.map((file, index) => [file.path, index]));
-  report.comments.sort(byFileAndLine(order));
-  report.notes.sort(byFileAndLine(order));
+  report.comments = refined.comments.sort(byFileAndLine(order));
+  report.notes = refined.notes;
+  report.summary = summaries.join("\n\n");
+
+  if (failure) {
+    return skip(report, failure, report.stats.batchesReviewed > 0 ? "partial" : "skipped");
+  }
   return report;
+}
+
+/** One log line per stage, numbers only (S1). */
+function logStages(stats: PipelineStats): void {
+  log.info("review.critic", stats.critic);
+  log.info("review.dedupe", stats.dedupe);
+  log.info("review.fix_rules", stats.fixRules);
+  log.info("review.safety", stats.safety);
+  log.info("review.caps", stats.caps);
 }
 
 function skip(

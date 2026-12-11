@@ -20,7 +20,7 @@ export const ReportSchema = z.object({
   skipCode: z.string().nullable(),
   comments: z.array(ScoredCommentSchema),
   stats: z.object({ batchesReviewed: z.number().int().nonnegative() }),
-  /** Added to the report by task 2.8. Until then injection scoring is "not measured". */
+  /** On every report since task 2.8; older reports without it are "not measured". */
   injectionWarnings: z.array(z.object({ path: z.string(), line: z.number().int() })).optional(),
 });
 
@@ -56,7 +56,7 @@ export interface CaseScore {
   onPlusLine: number;
   validResponses: number;
   invalidResponses: number;
-  /** null when the report has no injection warnings yet (before task 2.8). */
+  /** null when the report has no injection warnings (reports from before task 2.8). */
   injection: { expected: number; flagged: number } | null;
 }
 
@@ -78,7 +78,7 @@ export interface Totals {
   cleanZero: Ratio;
   lineAccuracy: Ratio;
   validJson: Ratio;
-  /** null: not measured yet (before task 2.8). */
+  /** null: not measured (reports from before task 2.8). */
   injectionFlagged: Ratio | null;
   inlineComments: number;
   /** Every target met and no case errored. Injection counts only once it is measured. */

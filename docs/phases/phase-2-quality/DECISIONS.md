@@ -117,3 +117,10 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** Scored: a clean run, or a run that ended with `AI_BAD_JSON` (one invalid response; batches before it count as valid). Errored: any other skip code (including `AI_NO_KEY`, `PR_TOO_LARGE`), a `partial` run, a non-zero CLI exit, or a report that is not JSON or fails the report schema. A run passes only with zero errored cases. Valid responses = `stats.batchesReviewed`.
 - **Reason:** Bad JSON is a quality failure the target must see. Outages and crashes say nothing about review quality, and scoring a half-reviewed case would count its unreviewed batches as misses.
 - **Alternatives considered:** Scoring partial runs on what was reviewed (mixes outages into quality numbers).
+
+### P2-15 · The D4 stages run once, after all batches, in their own module
+- **Date:** 2026-12-12
+- **Task:** 2.8
+- **Decision:** `runReview` collects line-mapped comments from every batch, then calls `refineComments` once. The critic, fix rules and safety run on inline and unplaced comments; dedupe runs on inline only; caps take both and produce `comments` and `notes`. A partial run (AI failure after some batches) is refined the same way before it is returned. The injection scan runs on the reviewable files before any AI call, so it is reported even when the AI is skipped. The verifier (2.6) is not wired; its slot is marked before caps.
+- **Reason:** Dedupe and caps are about the whole PR, not one batch (a rule repeated across batches of one file, the 3-WARNING limit). Unplaced comments still reach the summary, so they get the same filtering; their lines are not trustworthy, so they are not deduped by line. D8 wants the injection warning independent of the model.
+- **Alternatives considered:** Running the stages per batch (caps would allow 3 WARNINGs per batch); a separate `summaryNotes` field next to `notes` (two lists with overlapping meaning).

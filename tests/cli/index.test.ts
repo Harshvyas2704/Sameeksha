@@ -63,7 +63,9 @@ describe("runCli", () => {
           ruleId: null,
           title: "Unawaited promise",
           body: "save() is not awaited.",
-          fixType: "NONE",
+          // A fix keeps it from being dropped as an opinion by the critic (D4).
+          fixType: "GUIDE",
+          fixSteps: ["Await save()."],
         },
       ],
     ]);
