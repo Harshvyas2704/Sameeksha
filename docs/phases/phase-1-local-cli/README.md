@@ -73,4 +73,4 @@ D1 (provider, keys), D3 (diff, context, line mapping, batching, skip list), D4 (
 - [x] 100% valid JSON after zod on 10 consecutive runs.
 - [x] A missing key, a 429, and an invalid model response all exit 0 with a clear message.
 - [x] Tests exist for S1, S2, S3, S4, S5, S9 (the rules that apply to this phase).
-- [ ] Harsh has run the CLI himself and confirmed.
+- [x] Harsh has run the CLI himself and confirmed (2026-12-09).

@@ -43,7 +43,7 @@ If code and docs disagree, the docs win. If a doc seems wrong, stop and ask.
 
 ## 4. Current phase
 
-**Phase 1: Local CLI** (`docs/phases/phase-1-local-cli/`)
+**Phase 2: Quality** (`docs/phases/phase-2-quality/`)
 
 Do not start work from a later phase until the current phase's exit criteria are met and Harsh confirms.
 
