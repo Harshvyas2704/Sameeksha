@@ -7,7 +7,7 @@ import { addChangedFile, type ReviewProject } from "./project.js";
 
 /**
  * D3: dependencies are never installed (S2), so every package import fails. These codes
- * only say "a dependency or its types is missing" and are dropped. 2304 "Cannot find name"
+ * only say "a dependency or its types is missing" (or follow from it) and are dropped. 2304 "Cannot find name"
  * is kept: it is also what a real typo gives.
  */
 export const MISSING_DEPENDENCY_CODES: ReadonlySet<number> = new Set([
@@ -22,6 +22,11 @@ export const MISSING_DEPENDENCY_CODES: ReadonlySet<number> = new Set([
   2582, // Cannot find name 'describe'. Do you need to install type definitions for a test runner?
   2593, // Cannot find name 'describe'. ... (tsconfig types)
   2688, // Cannot find type definition file for 'node'.
+  // P2-17: with package types missing, callbacks passed to library components and functions
+  // (keyExtractor={(item) => ...}) lose their contextual type and trip noImplicitAny in
+  // strict repos. A real implicit any in the repo's own code is caught by its own tsc.
+  7006, // Parameter 'x' implicitly has an 'any' type.
+  7031, // Binding element 'x' implicitly has an 'any' type.
 ]);
 
 /**
