@@ -131,3 +131,10 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** `npm run eval -- --delay <s>` waits between cases (0 to 600, default 0). A case that ends with `AI_RATE_LIMITED` is run once more after 60 s; its result records `attempts: 2`, and the run prints whether the retries recovered. Other errors are not retried.
 - **Reason:** The baseline run hit 429s after ~20 requests, and it was not clear whether the limit was per minute or per day. The CLI's own retries (2 s, 4 s, R4) are too short to ride out a per-minute window. A one-minute retry fixes a per-minute limit and, when it fails, shows that the limit is daily, at the cost of one extra call. Default delay 0 keeps quick `--case` checks fast.
 - **Alternatives considered:** Always waiting 60 s between cases (adds ~25 minutes to every run, even when not needed); longer CLI retries (R4 is a product rule for real PRs, not an eval setting).
+
+### P2-17 · Strict tsconfig in every eval case; drop implicit-any compiler errors
+- **Date:** 2026-12-13
+- **Task:** 2.12
+- **Decision:** Every eval case's `base/` has a strict `tsconfig.json` (`strict`, `jsx: react-native`, `moduleResolution: bundler`), enforced by the guard test. TS7006 and TS7031 join `MISSING_DEPENDENCY_CODES`, so they are never sent to the model. Approved by Harsh.
+- **Reason:** Without a tsconfig, Sameeksha falls back to `strict: false`, so the baseline's `bug-null-access` got no "possibly undefined" hint, unlike a real React Native repo. With strict on and no installed packages (S2), every callback passed to a library component (`keyExtractor={(item) => …}`) loses its type and raises 7006/7031: 13 errors in 7 cases, including a clean PR. Production reviews of strict repos had the same noise. A real implicit any in the repo's own code is still caught by the repo's own tsc.
+- **Alternatives considered:** Keeping 7006/7031 and relying on the prompt's "ignore errors from missing packages" line (puts false leads in front of the model, risks wrong comments on clean PRs); dropping them only inside JSX attributes (needs AST work for little gain).

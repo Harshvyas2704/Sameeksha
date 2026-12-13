@@ -36,7 +36,7 @@ describe("attachDiagnostics (temp repo)", () => {
       "src/Screen.tsx",
       [
         'import React, { useState } from "react";',
-        'import { View, Text } from "react-native";',
+        'import { FlatList, View, Text } from "react-native";',
         'import axios from "axios";',
         'import "./styles.css";',
         'import { ok } from "./broken";',
@@ -44,7 +44,7 @@ describe("attachDiagnostics (temp repo)", () => {
         "  const [n] = useState(0);",
         "  const label: string = ok;",
         "  if (process.env.X) describe('x', () => {});",
-        "  return <View><Text>{n}{label}</Text></View>;",
+        "  return <View><Text>{n}{label}</Text><FlatList keyExtractor={(item) => item.id} renderItem={({ item }) => <Text>{item.id}</Text>} /></View>;",
         "}",
         "",
       ].join("\n"),
@@ -82,7 +82,7 @@ describe("attachDiagnostics (temp repo)", () => {
 
   it("drops 'Cannot find module' and the other missing-dependency errors", () => {
     const codes = diagnosticsOf("src/Screen.tsx").map((d) => d.code);
-    for (const code of [2307, 2882, 2875, 7026, 2591, 2593, 2688])
+    for (const code of [2307, 2882, 2875, 7026, 2591, 2593, 2688, 7006, 7031])
       expect(codes).not.toContain(code);
   });
 
@@ -151,6 +151,14 @@ describe("selectDiagnostics", () => {
       context(40, 60, [50, 59]),
     );
     expect(result.map((d) => d.line)).toEqual([50, 59, 41, 45]);
+  });
+
+  it("drops implicit-any errors that come from missing package types (P2-17)", () => {
+    const result = selectDiagnostics(
+      [diag(50, 7006), diag(51, 7031), diag(52, 18048)],
+      context(40, 60, []),
+    );
+    expect(result.map((d) => d.code)).toEqual([18048]);
   });
 
   it("removes repeats and missing-dependency codes", () => {

@@ -26,6 +26,7 @@ evals/cases/<case-id>/
 ```
 
 - `<case-id>` = the folder name, kebab-case, equal to `case.json` → `name`.
+- `base/tsconfig.json` is required and must have `"strict": true`, like a real React Native repo, so compiler hints (e.g. "possibly undefined") reach the model as they would in production. Copy it from any existing case.
 - `head/` only holds the files the PR adds or changes. Everything else is taken from `base/`. Deleting files is not supported (a deleted file has no `+` lines to comment on anyway).
 - See [`cases/sec-02-token-asyncstorage/`](cases/sec-02-token-asyncstorage/) for a complete case.
 

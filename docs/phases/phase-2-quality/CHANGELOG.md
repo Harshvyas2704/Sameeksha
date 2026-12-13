@@ -17,8 +17,17 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
-### 2026-12-12 · Eval: rate-limit handling (supports 2.12)
+### 2026-12-13 · Task 2.12: Tuning round 1
 - **PR:** #<number>
+- **Changed:**
+  - `src/prompt/instructions.ts`: one line under "Where comments go": *If the same problem appears on several "+" lines, report each of those lines as its own comment. Sameeksha merges them into one comment.* (approved by Harsh).
+  - `src/context/diagnostics.ts`: TS7006 and TS7031 (implicit any) added to the dropped codes (approved by Harsh, P2-17).
+  - `evals/cases/*/base/tsconfig.json`: a strict tsconfig in all 25 cases.
+  - `tests/prompt/__snapshots__/system.txt` (+1 line), `tests/context/diagnostics.test.ts` (fixture with a FlatList callback; new pure test), `tests/evals/cases.test.ts` (every case has a strict tsconfig), `evals/README.md`.
+- **Notes:** Measured without AI calls: compiler hints sent per case went from 1 (`bug-missing-await`) to 2 (+ `bug-null-access`: TS18048 'user.address' is possibly 'undefined'), with 0 noise; with the tsconfig but without the new filter, 7 cases got 13 implicit-any errors. Needs a full eval run (T4).
+
+### 2026-12-12 · Eval: rate-limit handling (supports 2.12)
+- **PR:** #26
 - **Added:** `src/eval/args.ts` (`parseEvalArgs`, `EVAL_USAGE`, new `--delay <seconds>`); `tests/eval/args.test.ts` (12); 4 rate-limit tests in `tests/eval/run.test.ts`.
 - **Changed:** `src/eval/run.ts` (waits `delaySeconds` between cases; retries a case that ends with `AI_RATE_LIMITED` once after 60 s; `EvalDeps.sleep`); `src/eval/score.ts` (`CaseScore.attempts`); `src/eval/format.ts` (`formatRetries`: says whether retries recovered); `src/eval/main.ts` (uses `parseEvalArgs`); `src/config/defaults.ts` (`EVAL.rateLimitRetryMs`, `EVAL.maxDelaySeconds`); `evals/README.md`.
 - **Notes:** No extra AI calls on a normal run; a retry costs one call only after a 429. Nothing sent to the AI changed.

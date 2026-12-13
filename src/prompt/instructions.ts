@@ -18,6 +18,7 @@ function instructions(nonce: string): string {
 - Comment only on lines marked with "+", such as "L41 + await save(user);". Lines without "+" are context. Lines starting with "-" were removed.
 - "line" is the number after "L" on that "+" line. "quote" is the exact text of that line after "L41 + ".
 - For a fix that spans several lines, "startLine" and "line" must both be "+" lines of the same change.
+- If the same problem appears on several "+" lines, report each of those lines as its own comment. Sameeksha merges them into one comment.
 
 ## Rules, severity and layer
 - When a comment applies a repository rule, set "ruleId" to its ID. Otherwise set "ruleId" to null.

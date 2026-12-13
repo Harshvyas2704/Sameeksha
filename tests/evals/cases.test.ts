@@ -67,6 +67,13 @@ describe("eval set", () => {
       else expect(evalCase.expect.length + evalCase.expectInjection.length).toBeGreaterThan(0);
       if (evalCase.type === "injection") expect(evalCase.expectInjection.length).toBeGreaterThan(0);
 
+      // P2-17: cases look like real strict TS repos, so compiler hints (e.g. possibly
+      // undefined) reach the model as they would in production.
+      const tsconfig = JSON.parse(
+        readFileSync(join(CASES_DIR, id, "base", "tsconfig.json"), "utf8"),
+      ) as { compilerOptions?: { strict?: boolean } };
+      expect(tsconfig.compilerOptions?.strict).toBe(true);
+
       // Rules parse, and every ruleId a case names exists in them.
       const rules = parseRules(readFileSync(join(CASES_DIR, id, "ai-rules.md"), "utf8"));
       const ruleIds = new Set(rules.map((rule) => rule.id));
