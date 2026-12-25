@@ -8,6 +8,7 @@ describe("parseEvalArgs", () => {
       caseIds: [],
       model: undefined,
       delaySeconds: 0,
+      resumeFile: undefined,
     });
   });
 
@@ -19,6 +20,7 @@ describe("parseEvalArgs", () => {
       caseIds: ["a-one", "b-two"],
       model: "gemini-3.5-flash",
       delaySeconds: 60,
+      resumeFile: undefined,
     });
   });
 
@@ -35,6 +37,25 @@ describe("parseEvalArgs", () => {
     expect(parseEvalArgs(["--model", "bad model!"])).toMatchObject({ command: "error" });
     expect(parseEvalArgs(["--nope"])).toMatchObject({ command: "error" });
     expect(parseEvalArgs(["--delay"])).toMatchObject({ command: "error" });
+  });
+
+  it("reads --resume with --delay (P2-19)", () => {
+    expect(parseEvalArgs(["--resume", "evals/results/x.json", "--delay", "60"])).toEqual({
+      command: "run",
+      caseIds: [],
+      model: undefined,
+      delaySeconds: 60,
+      resumeFile: "evals/results/x.json",
+    });
+  });
+
+  it("rejects --resume with --case or --model: the run keeps its own", () => {
+    expect(parseEvalArgs(["--resume", "x.json", "--case", "a"])).toMatchObject({
+      command: "error",
+    });
+    expect(parseEvalArgs(["--resume", "x.json", "--model", "gemini-3.5-flash"])).toMatchObject({
+      command: "error",
+    });
   });
 
   it("--help", () => {

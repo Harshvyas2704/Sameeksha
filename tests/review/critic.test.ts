@@ -124,9 +124,24 @@ describe("criticFilter", () => {
       expect(run([comment({ layer: "GENERAL" })], []).comments).toHaveLength(1);
     });
 
-    it("drops a BLOCKER with no rule on an undetected layer (D4 has no BLOCKER exception)", () => {
-      const result = run([comment({ layer: "API", severity: "BLOCKER" })]);
-      expect(result.dropped).toEqual({ offTopic: 1 });
+    it("keeps a BLOCKER with no rule on an undetected layer (P2-18)", () => {
+      // The eval's leaked-key case: SECURITY was not detected, the leak is still real.
+      const leak = comment({
+        layer: "SECURITY",
+        severity: "BLOCKER",
+        title: "API key written to logs",
+      });
+      const result = run([leak], ["GENERAL", "API"]);
+      expect(result.comments).toEqual([leak]);
+      expect(result.dropped).toEqual({});
+    });
+
+    it("still drops a no-rule WARNING or NITPICK on an undetected layer", () => {
+      const result = run([
+        comment({ layer: "SECURITY", severity: "WARNING" }),
+        comment({ layer: "SECURITY", severity: "NITPICK" }),
+      ]);
+      expect(result.dropped).toEqual({ offTopic: 2 });
     });
   });
 

@@ -38,7 +38,7 @@ const STYLE_TITLE = new RegExp(
  * 1. Unknown `ruleId` → null (so a made-up rule cannot protect a comment from step 3).
  * 2. Severity above the rule's default → lowered to the default (rules set the ceiling, D6).
  * 3. Drop, first match wins: style, opinion (`NONE` + no rule + not BLOCKER), off-topic
- *    (layer not detected + no rule).
+ *    (layer not detected + no rule + not BLOCKER).
  */
 export function criticFilter(comments: readonly Comment[], options: CriticOptions): CriticResult {
   const rulesById = new Map(options.rules.map((rule) => [rule.id.toUpperCase(), rule]));
@@ -80,7 +80,11 @@ function dropReason(comment: Comment, detected: ReadonlySet<Layer>): CriticDrop 
   if (comment.fixType === "NONE" && comment.ruleId === null && comment.severity !== "BLOCKER") {
     return "opinion";
   }
-  if (comment.ruleId === null && !detected.has(comment.layer)) return "offTopic";
+  // P2-18: a BLOCKER is never off-topic. Layer detection is keyword-based and can miss a
+  // real problem (a leaked `paymentKey` has no SECURITY trigger); the verifier checks BLOCKERs.
+  if (comment.ruleId === null && comment.severity !== "BLOCKER" && !detected.has(comment.layer)) {
+    return "offTopic";
+  }
   return null;
 }
 

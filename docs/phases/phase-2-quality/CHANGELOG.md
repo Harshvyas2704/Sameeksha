@@ -17,8 +17,19 @@ Append one entry per task, newest at the top. Keep it factual: what changed and 
 
 <!-- entries below -->
 
-### 2026-12-13 · Task 2.12: Tuning round 1
+### 2026-12-14 · Task 2.12: Tuning round 2
 - **PR:** #<number>
+- **Added:** `evals/results/2026-12-13-2346-11.json` (round 1 result, schema v1); tests for `--resume` and per-case saving.
+- **Changed:**
+  - `src/review/critic.ts`: a no-rule BLOCKER is no longer dropped as off-topic (P2-18); `docs/DECISIONS.md` D4 updated (approved by Harsh).
+  - `src/eval/run.ts`: results file v2 (commit, dirty flag, planned cases, `fullSet`, `complete`, sessions), saved after every case; `resumeFile` re-runs errored/missing cases into the same file with the checks in P2-19; `pass` only when complete.
+  - `src/eval/args.ts`: `--resume <file>`, refused with `--case` or `--model`.
+  - `src/eval/main.ts`: reads the commit and dirty flag with git; prints `INCOMPLETE` and the exact `--resume` command when cases are missing; marks a `--case` run as not counting.
+  - `tests/review/critic.test.ts`, `tests/eval/run.test.ts`, `tests/eval/args.test.ts`, `evals/README.md`.
+- **Notes:** Round 2 needs a full run (T4), split over two days: day 1 `npm run eval -- --model gemini-3.5-flash --delay 60`, day 2 the `--resume` command it prints. Commit first: a dirty tree cannot be resumed.
+
+### 2026-12-13 · Task 2.12: Tuning round 1
+- **PR:** #27
 - **Changed:**
   - `src/prompt/instructions.ts`: one line under "Where comments go": *If the same problem appears on several "+" lines, report each of those lines as its own comment. Sameeksha merges them into one comment.* (approved by Harsh).
   - `src/context/diagnostics.ts`: TS7006 and TS7031 (implicit any) added to the dropped codes (approved by Harsh, P2-17).
