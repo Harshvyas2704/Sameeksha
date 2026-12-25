@@ -2,12 +2,13 @@
 // Runs the real CLI on every case: each case is one real Gemini call (D9, RULES T4).
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EVAL } from "../config/defaults.js";
+import { runGit } from "../git/run.js";
 import { EVAL_USAGE, parseEvalArgs } from "./args.js";
 import { formatCases, formatRetries, formatTestingRow, formatTotals } from "./format.js";
-import { runEval, type CliResult } from "./run.js";
+import { runEval, type CliResult, type CodeVersion, type EvalRun } from "./run.js";
 
 const CLI_PATH = join(dirname(fileURLToPath(import.meta.url)), "index.js");
 
@@ -30,6 +31,28 @@ function runCli(repoDir: string, args: readonly string[]): Promise<CliResult> {
       },
     );
   });
+}
+
+/** P2-19: the code being measured. Results files under evals/results/ do not count as changes. */
+async function codeVersion(repoDir: string): Promise<CodeVersion> {
+  const commit = (await runGit(repoDir, ["rev-parse", "HEAD"])).trim();
+  const changes = await runGit(repoDir, [
+    "status",
+    "--porcelain",
+    "--",
+    "src",
+    "evals/cases",
+    "package.json",
+    "package-lock.json",
+  ]);
+  return { commit, dirty: changes.trim() !== "" };
+}
+
+/** P2-19: only a complete run on the full set counts toward the Phase 2 exit criteria. */
+function resultLine(run: EvalRun): string {
+  if (!run.complete) return "INCOMPLETE ⏸ (errored or unrun cases; pass is decided when complete)";
+  const verdict = run.totals.pass ? "PASS ✅" : "FAIL ❌";
+  return run.fullSet ? verdict : `${verdict} (subset of cases: does not count as a full run)`;
 }
 
 async function main(): Promise<number> {
@@ -57,9 +80,11 @@ async function main(): Promise<number> {
       {
         casesDir,
         resultsDir: join(process.cwd(), "evals", "results"),
+        code: await codeVersion(process.cwd()),
         caseIds: args.caseIds,
         delaySeconds: args.delaySeconds,
         ...(args.model ? { model: args.model } : {}),
+        ...(args.resumeFile ? { resumeFile: args.resumeFile } : {}),
       },
       {
         runCli,
@@ -77,15 +102,21 @@ async function main(): Promise<number> {
     process.stdout.write(
       [
         "",
-        `Eval: ${t.cases} cases (${t.scored} scored, ${t.errored} errored), model ${args.model ?? "from config"}${args.delaySeconds ? `, ${args.delaySeconds}s between cases` : ""}`,
+        `Eval: ${t.cases} cases (${t.scored} scored, ${t.errored} errored), model ${run.model}${args.delaySeconds ? `, ${args.delaySeconds}s between cases` : ""}`,
         "",
         formatTotals(t),
         "",
         formatCases(run.scores),
         "",
         ...formatRetries(run.scores),
-        `Result: ${t.pass ? "PASS ✅" : "FAIL ❌"}${t.errored ? " (cases errored: re-run before counting this run)" : ""}`,
+        `Result: ${resultLine(run)}`,
         `Saved:  ${run.resultsFile}`,
+        ...(run.complete
+          ? []
+          : [
+              `Not complete yet. Continue later (e.g. after the daily quota resets) with:`,
+              `  npm run eval -- --resume ${relative(process.cwd(), run.resultsFile)}${args.delaySeconds ? ` --delay ${args.delaySeconds}` : ""}`,
+            ]),
         "",
         "Row for TESTING.md:",
         formatTestingRow(t, date),

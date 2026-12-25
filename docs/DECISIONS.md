@@ -94,7 +94,7 @@ Format per decision: what was decided, and why.
   - SECURITY BLOCKERs default to GUIDE.
 - Prompt rules: real problems only (bugs, rule violations, security), no style comments, an empty list is a good result.
 - Critic filter (code):
-  - Drop: invalid schema; style comments; `fixType: NONE` + `ruleId: null` + not BLOCKER (opinion); comments whose layer was not detected and that have no rule (off-topic).
+  - Drop: invalid schema; style comments; `fixType: NONE` + `ruleId: null` + not BLOCKER (opinion); comments whose layer was not detected, that have no rule and are not BLOCKERs (off-topic). *(BLOCKER exception added 2026-12-14 with Harsh's approval, P2-18: a real secret leak was dropped because its layer had no trigger word. BLOCKERs are checked by the verifier instead.)*
   - Fix: unknown `ruleId` becomes null; severity above the rule's default is lowered to the default.
   - Dedupe by `(path, line)` keeping the highest severity; same rule repeated in one file becomes one comment listing the other lines.
 - Verifier pass: a second, short AI call for BLOCKERs and comments with `ruleId: null`. Comments it rejects are dropped.

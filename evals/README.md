@@ -8,11 +8,14 @@ npm run eval                                               # all cases
 npm run eval -- --case sec-01-hardcoded-key,clean-rename   # only these cases
 npm run eval -- --model gemini-2.5-flash                   # another model for every case
 npm run eval -- --delay 60                                 # wait 60 s between cases (per-minute limits)
+npm run eval -- --resume evals/results/<file>.json         # continue that run (e.g. the next day)
 ```
 
 The script lives in `src/eval/` (tested like the rest of the code) and is bundled to `dist/eval.js`.
 
 Every case makes one real Gemini call (two once the verifier exists), so a full run of ~25 cases uses ~25 to 50 requests. Mind the rate limits of your key. A case that ends with `AI_RATE_LIMITED` is retried once after 60 seconds; the run then says whether the retries recovered (a per-minute limit: use `--delay`) or not (probably a daily limit).
+
+**Runs that span days.** The results file is saved after every case, so stopping a run (Ctrl+C) or hitting a daily limit loses nothing. When a run is not complete, the script prints the `--resume` command to continue it. A resumed run re-runs only the cases that errored or never ran, with the run's own cases and model, and saves into the same file. It refuses (before any model call) if the Sameeksha commit changed, if `src/`, `evals/cases/` or `package*.json` have uncommitted changes, or with `--case` / `--model`. So one results file always measures one version of the code.
 
 ## Case layout
 
@@ -108,11 +111,15 @@ A comment that matches no Expected and no Allowed item is a **wrong comment**.
 
 Also printed, not targets: WARNINGs caught, severity matches (caught items whose comment has the expected severity), comments per case.
 
-**AI errors.** A case whose run is skipped or stopped for an AI reason other than bad JSON (`AI_RATE_LIMITED`, `AI_TIMEOUT`, `AI_UNAVAILABLE`, …, including a `partial` run) is reported as **errored** and left out of the scores. So is a CLI crash or a report that fails validation (`CLI_EXIT_<n>`, `REPORT_NOT_JSON`, `REPORT_INVALID`). A run with any errored case does not count toward "targets met on two consecutive runs"; re-run it.
+**AI errors.** A case whose run is skipped or stopped for an AI reason other than bad JSON (`AI_RATE_LIMITED`, `AI_TIMEOUT`, `AI_UNAVAILABLE`, …, including a `partial` run) is reported as **errored** and left out of the scores. So is a CLI crash or a report that fails validation (`CLI_EXIT_<n>`, `REPORT_NOT_JSON`, `REPORT_INVALID`). A run with any errored case is **incomplete** (printed as `INCOMPLETE`, `pass: false`) and does not count toward "targets met on two consecutive runs"; finish it with `--resume`.
 
 ## Results
 
 Each run saves `evals/results/<YYYY-MM-DD>-<HHmm>-<ss>.json` (local time; per-case details and the totals) and prints the score table, the misses and wrong comments per case, and a ready-made row for the `TESTING.md` "Eval runs" table. Paste the table into the current phase `TESTING.md` (T4).
+
+**Two consecutive runs** (Phase 2 exit criterion) means two complete results files on the full case set (`complete: true`, `fullSet: true`, no `--case`), made one after the other on the same commit, both passing. A file may cover several sessions (`sessions` in the file). A `--case` run never counts.
+
+Files with `schemaVersion: 1` were made before `--resume` existed; they can be read but not resumed.
 
 Results hold counts, paths, lines and rule IDs. They never hold model text (titles, bodies, fixes) or code, so they are safe to commit (S1 spirit).
 

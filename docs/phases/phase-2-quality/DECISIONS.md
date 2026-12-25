@@ -138,3 +138,17 @@ Small decisions made while building this phase, that `docs/DECISIONS.md` (D1 to 
 - **Decision:** Every eval case's `base/` has a strict `tsconfig.json` (`strict`, `jsx: react-native`, `moduleResolution: bundler`), enforced by the guard test. TS7006 and TS7031 join `MISSING_DEPENDENCY_CODES`, so they are never sent to the model. Approved by Harsh.
 - **Reason:** Without a tsconfig, Sameeksha falls back to `strict: false`, so the baseline's `bug-null-access` got no "possibly undefined" hint, unlike a real React Native repo. With strict on and no installed packages (S2), every callback passed to a library component (`keyExtractor={(item) => …}`) loses its type and raises 7006/7031: 13 errors in 7 cases, including a clean PR. Production reviews of strict repos had the same noise. A real implicit any in the repo's own code is still caught by the repo's own tsc.
 - **Alternatives considered:** Keeping 7006/7031 and relying on the prompt's "ignore errors from missing packages" line (puts false leads in front of the model, risks wrong comments on clean PRs); dropping them only inside JSX attributes (needs AST work for little gain).
+
+### P2-18 · A BLOCKER with no rule is never dropped as off-topic
+- **Date:** 2026-12-14
+- **Task:** 2.12
+- **Decision:** The critic's off-topic drop now needs all three: layer not detected, no rule, and not a BLOCKER. `docs/DECISIONS.md` D4 updated to match, approved by Harsh.
+- **Reason:** Round 1 missed only `gap-secret-in-log`: the model found the leaked `paymentKey` as a SECURITY BLOCKER, but layer detection is keyword-based and found no SECURITY trigger, so the critic dropped it. Layer detection decides what context and rules to send; it is too coarse to veto a crash or a leak. The opinion drop already exempts BLOCKERs, so this makes the two consistent.
+- **Alternatives considered:** Adding trigger words for secrets (an endless list; the next leak uses another name); prompt changes (not approved; the model already found it). Risk: more no-rule BLOCKERs reach the PR; the verifier (2.6) is the planned check for exactly these.
+
+### P2-19 · Eval runs can span sessions: save per case, `--resume` on the same commit
+- **Date:** 2026-12-14
+- **Task:** 2.12 (eval support)
+- **Decision:** The results file (now `schemaVersion: 2`) is written after every case and records the commit, a dirty flag (uncommitted changes in `src/`, `evals/cases/`, `package*.json`), the planned case IDs, `fullSet`, `complete` and one entry per session. `npm run eval -- --resume <file>` re-runs only errored and missing cases into the same file. It refuses with dirty code (now or when the run started), a different commit, `--case`, `--model`, a v1 file, or a case that no longer exists. `pass` is true only when the run is complete. "Two consecutive runs" = two complete, full-set, passing files on the same commit.
+- **Reason:** The key allows ~20 to 25 requests a day, fewer than one full run (25 cases, more with retries), and round 1's run stopped at 23. Splitting a run over two days is only fair if both halves measure the same code and model, hence the commit and model checks. Saving per case also means a stopped run keeps its data.
+- **Alternatives considered:** Merging two `--case` runs by hand (error-prone, no guarantee of the same code); a smaller eval set (below D9's 20 to 30 cases); a paid key (Harsh's call, not needed for correctness).
